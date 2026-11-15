@@ -3,12 +3,14 @@ from fastapi import FastAPI
 from database.db import Base, engine
 from database import models  # noqa: F401  (loads the tables so Base knows about them)
 from api.tasks import router as tasks_router
+from api.plans import router as plans_router
 
 # Create the tables in the database if they don't exist yet
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="MakeMyTrip Web Ops Agent API")
 app.include_router(tasks_router)
+app.include_router(plans_router)
 
 
 @app.get("/health")

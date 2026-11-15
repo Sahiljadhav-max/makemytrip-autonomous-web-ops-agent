@@ -19,3 +19,19 @@ class TaskOut(BaseModel):
     expected_fields: list[str]
     status: str
     created_at: datetime
+
+class PlanCreate(BaseModel):
+    task_id: int
+    steps: list[dict]
+    extraction_schema: dict = {}
+    requires_approval: bool = False
+
+
+class PlanOut(BaseModel):
+    id: int
+    task_id: int
+    steps: list[dict]
+    extraction_schema: dict
+    requires_approval: bool
+    approved: bool
+    created_at: datetime
