@@ -1,17 +1,20 @@
 import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-# Same default as the team's .env.example
+# Reads backend/.env (this file is git-ignored)
+load_dotenv()
+
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./data/app.db")
 
-# Make sure the data/ folder exists (SQLite needs it to create app.db)
-os.makedirs("data", exist_ok=True)
-
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False},  # needed for SQLite with FastAPI
-)
+if DATABASE_URL.startswith("sqlite"):
+    # SQLite needs a data/ folder and a special flag for FastAPI
+    os.makedirs("data", exist_ok=True)
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    # PostgreSQL (Supabase)
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
