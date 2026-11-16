@@ -6,3 +6,4 @@
 | 2026-11-15 | Sandhya Shree G M | Added SQLite database setup, tasks table, and POST/GET /api/tasks endpoints |
 | 2026-11-15 | Sandhya Shree G M | Added plans table and POST /api/plans, POST /api/plans/{id}/approve, GET /api/plans/{id} with task status updates |
 | 2026-11-15 | Sandhya Shree G M | Added plans table and POST /api/plans, POST /api/plans/{id}/approve, GET /api/plans/{id} with task status updates; created Supabase project |
+| 2026-11-16 | Sandhya Shree G M | Switched database from SQLite to Supabase PostgreSQL (env-based DATABASE_URL, RLS enabled on tasks and plans) |
