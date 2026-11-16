@@ -26,3 +26,16 @@ class Plan(Base):
     requires_approval: Mapped[bool] = mapped_column(default=False)
     approved: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class Run(Base):
+    __tablename__ = "runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("tasks.id"))
+    plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id"))
+    state: Mapped[str] = mapped_column(String(50), default="running")
+    failure_reason: Mapped[str] = mapped_column(Text, default="")
+    step_log: Mapped[str] = mapped_column(Text, default="[]")
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

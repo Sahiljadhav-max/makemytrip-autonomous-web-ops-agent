@@ -35,3 +35,22 @@ class PlanOut(BaseModel):
     requires_approval: bool
     approved: bool
     created_at: datetime
+
+class RunCreate(BaseModel):
+    plan_id: int
+
+
+class RunStateUpdate(BaseModel):
+    state: str
+    message: str = ""
+
+
+class RunOut(BaseModel):
+    id: int
+    task_id: int
+    plan_id: int
+    state: str
+    failure_reason: str
+    step_log: list[dict]
+    started_at: datetime
+    updated_at: datetime
