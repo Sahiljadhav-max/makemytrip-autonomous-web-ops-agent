@@ -51,6 +51,7 @@ class Snapshot(Base):
     screenshot_path: Mapped[str] = mapped_column(String(500), default="")
     captured_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
+
 class ExtractedRecord(Base):
     __tablename__ = "extracted_records"
 
@@ -59,13 +60,18 @@ class ExtractedRecord(Base):
     snapshot_id: Mapped[int | None] = mapped_column(ForeignKey("snapshots.id"), nullable=True)
     workflow: Mapped[str] = mapped_column(String(100))
     entity: Mapped[str] = mapped_column(String(300))
-    data: Mapped[str] = mapped_column(Text, default="{}")  # JSON text
-    source_url: Mapped[str] = mapped_column(String(1000))
+    observed_value: Mapped[str] = mapped_column(Text, default="")
+    value_type: Mapped[str] = mapped_column(String(50), default="text")
+    numeric_value: Mapped[float | None] = mapped_column(nullable=True)
+    currency: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    snippet: Mapped[str] = mapped_column(Text, default="")
+    source_url: Mapped[str] = mapped_column(String(1000), default="")
     confidence: Mapped[float] = mapped_column(default=1.0)
-    low_confidence: Mapped[bool] = mapped_column(default=False)
-    notes: Mapped[str] = mapped_column(Text, default="")
+    needs_review: Mapped[bool] = mapped_column(default=False)
+    validation_notes: Mapped[str] = mapped_column(Text, default="[]")  # JSON text: list of strings
+    observed_at: Mapped[str] = mapped_column(String(100), default="")
+    data: Mapped[str] = mapped_column(Text, default="{}")  # JSON text: workflow-specific extras only
     extracted_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-
 
 class Comparison(Base):
     __tablename__ = "comparisons"

@@ -1,17 +1,66 @@
 import json
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from api.runs import add_log
 from database.db import get_db
 from database.models import ExtractedRecord, Run, RunLog, Snapshot
-from schemas import ExtractOut, ExtractRequest, ExtractedRecordOut
 
 router = APIRouter(prefix="/api/extract", tags=["extract"])
 
-# Records below this confidence are flagged (my own choice; the PDF only says to flag low confidence)
+# Records below this confidence need review (contract section 5)
 LOW_CONFIDENCE_THRESHOLD = 0.7
+
+
+class ExtractedRecordIn(BaseModel):
+    entity: str = Field(min_length=1, max_length=300)
+    observed_value: str = ""
+    value_type: str = "text"
+    numeric_value: float | None = None
+    currency: str | None = None
+    snippet: str = ""
+    source_url: str = Field(default="", max_length=1000)
+    confidence: float = Field(ge=0, le=1)
+    needs_review: bool = False
+    validation_notes: list[str] = []
+    observed_at: str = ""
+    data: dict = {}
+
+
+class ExtractRequest(BaseModel):
+    run_id: int
+    workflow: str = Field(min_length=1, max_length=100)
+    snapshot_id: int | None = None
+    records: list[ExtractedRecordIn] = Field(min_length=1)
+
+
+class ExtractedRecordOut(BaseModel):
+    id: int
+    run_id: int
+    snapshot_id: int | None
+    workflow: str
+    entity: str
+    observed_value: str
+    value_type: str
+    numeric_value: float | None
+    currency: str | None
+    snippet: str
+    source_url: str
+    confidence: float
+    needs_review: bool
+    validation_notes: list[str]
+    observed_at: str
+    data: dict
+    extracted_at: datetime
+
+
+class ExtractOut(BaseModel):
+    run_id: int
+    total: int
+    needs_review_count: int
+    records: list[ExtractedRecordOut]
 
 
 def record_to_out(rec: ExtractedRecord) -> ExtractedRecordOut:
@@ -21,11 +70,17 @@ def record_to_out(rec: ExtractedRecord) -> ExtractedRecordOut:
         snapshot_id=rec.snapshot_id,
         workflow=rec.workflow,
         entity=rec.entity,
-        data=json.loads(rec.data or "{}"),
+        observed_value=rec.observed_value,
+        value_type=rec.value_type,
+        numeric_value=rec.numeric_value,
+        currency=rec.currency,
+        snippet=rec.snippet,
         source_url=rec.source_url,
         confidence=rec.confidence,
-        low_confidence=rec.low_confidence,
-        notes=rec.notes,
+        needs_review=rec.needs_review,
+        validation_notes=json.loads(rec.validation_notes or "[]"),
+        observed_at=rec.observed_at,
+        data=json.loads(rec.data or "{}"),
         extracted_at=rec.extracted_at,
     )
 
@@ -50,17 +105,23 @@ def extract(payload: ExtractRequest, db: Session = Depends(get_db)):
             snapshot_id=payload.snapshot_id,
             workflow=payload.workflow,
             entity=item.entity,
-            data=json.dumps(item.data),
+            observed_value=item.observed_value,
+            value_type=item.value_type,
+            numeric_value=item.numeric_value,
+            currency=item.currency,
+            snippet=item.snippet,
             source_url=item.source_url,
             confidence=item.confidence,
-            low_confidence=item.confidence < LOW_CONFIDENCE_THRESHOLD,
-            notes=item.notes,
+            needs_review=item.needs_review or item.confidence < LOW_CONFIDENCE_THRESHOLD,
+            validation_notes=json.dumps(item.validation_notes),
+            observed_at=item.observed_at,
+            data=json.dumps(item.data),
         )
         db.add(rec)
         saved.append(rec)
 
-    low_count = sum(1 for r in saved if r.low_confidence)
-    message = f"Extracted {len(saved)} records ({low_count} low confidence)"
+    review_count = sum(1 for r in saved if r.needs_review)
+    message = f"Extracted {len(saved)} records ({review_count} need review)"
     add_log(run, message)
     run.updated_at = datetime.utcnow()
     db.add(RunLog(run_id=run.id, state=run.state, message=message))
@@ -71,6 +132,6 @@ def extract(payload: ExtractRequest, db: Session = Depends(get_db)):
     return ExtractOut(
         run_id=run.id,
         total=len(saved),
-        low_confidence_count=low_count,
+        needs_review_count=review_count,
         records=[record_to_out(r) for r in saved],
     )
