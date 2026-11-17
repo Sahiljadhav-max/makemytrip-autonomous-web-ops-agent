@@ -1,0 +1,9 @@
+# Run this once in PowerShell from the repo root (adds the engine's runtime folders to .gitignore):
+@"
+
+# Engine runtime output
+evidence/
+logs/
+reports/
+.pytest_cache/
+"@ | Add-Content .gitignore

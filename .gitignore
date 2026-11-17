@@ -225,3 +225,9 @@ __marimo__/
 data/snapshots/
 node_modules/
 .next/
+
+# Engine runtime output
+evidence/
+logs/
+reports/
+.pytest_cache/

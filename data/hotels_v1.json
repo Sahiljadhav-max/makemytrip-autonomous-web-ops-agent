@@ -1,0 +1,9 @@
+[
+  {"name": "Seaside Resort Goa", "city": "Goa", "room": "Deluxe Room", "price": "Rs 6,500 per night", "availability": "Available"},
+  {"name": "Seaside Resort Goa", "city": "Goa", "room": "Suite", "price": "Rs 11,000 per night", "availability": "Available"},
+  {"name": "Palm Grove Kerala", "city": "Kochi", "room": "Standard Room", "price": "Rs 4,200 per night", "availability": "Available"},
+  {"name": "Heritage Haveli Jaipur", "city": "Jaipur", "room": "Deluxe Room", "price": "Rs 7,800 per night", "availability": "Available"},
+  {"name": "Snow Peak Lodge Manali", "city": "Manali", "room": "Standard Room", "price": "Rs 3,500 per night", "availability": "Available"},
+  {"name": "Lakeview Ooty", "city": "Ooty", "room": "Cottage", "price": "Price on request", "availability": "Available"},
+  {"name": "City Central Mumbai", "city": "Mumbai", "room": "Standard Room", "price": "Rs 5,000 per night", "availability": "Available"}
+]

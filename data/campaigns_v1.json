@@ -1,0 +1,8 @@
+[
+  {"slug": "diwali-dhamaka", "headline": "Diwali Dhamaka: Fly Happy, Pay Less", "offer": "Up to 30% off on domestic flights", "cta": "Grab the deal", "placement": "Homepage hero", "valid": "Valid till 12 Nov 2026"},
+  {"slug": "year-end-getaway", "headline": "Year-End Getaway", "offer": "Up to 15% off on beach holidays", "cta": "Explore beaches", "placement": "Homepage strip", "valid": "Valid till 31 Dec 2026"},
+  {"slug": "weekend-flash-deal", "headline": "Weekend Flash Deal", "offer": "Flat Rs 1,000 off on weekend stays", "cta": "Book a weekend", "placement": "Homepage strip", "valid": "Valid till 30 Nov 2026"},
+  {"slug": "student-travel-pass", "headline": "Student Travel Pass: Explore More, Spend Less", "offer": "Extra 10% off with a valid student ID", "cta": "Book now", "placement": "Search results", "valid": "Valid till 31 Jan 2027"},
+  {"slug": "winter-wonderland", "headline": "Winter Wonderland Escapes", "offer": "Snow trips from Rs 9,999", "cta": "See snow trips", "placement": "Homepage strip", "valid": "Valid till 15 Dec 2026"},
+  {"slug": "new-year-bash", "headline": "Ring in the New Year", "offer": "Party stays in Goa, from Rs 14,999", "cta": "Reserve now", "placement": "Search results", "valid": "Dates to be announced"}
+]
