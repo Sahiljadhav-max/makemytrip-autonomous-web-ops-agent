@@ -12,3 +12,4 @@
 | 2026-11-17 | Sandhya Shree G M | Added POST /api/extract with confidence flagging, step log and run_logs entry |
 | 2026-11-17 | Sandhya Shree G M | Added POST /api/compare: matches records by entity against the baseline run, classifies new, removed and changed (price, offer, formatting, missing data), saves comparisons |
 | 2026-11-17 | Sahil Jadhav | Move engine(workflows) into repo layout, add config, redirect check and offline tests and fixed a bug in snapshot.py for empty file handling |
+| 2026-11-17 | Sahil Jadhav | Added API contract and sample data |
