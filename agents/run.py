@@ -14,12 +14,19 @@ from agents import config
 from agents.browser_execution.safe_fetch import safe_fetch
 from agents.runlog import log
 from agents.snapshot import load_snapshot, save_snapshot
+from extraction.schemas.contract import to_contract_batch, to_contract_changes
 
 WORKFLOWS_DIR = Path(__file__).resolve().parent / "workflows"
 
 
 def available_workflows():
     return sorted(p.stem for p in WORKFLOWS_DIR.glob("*.py") if p.name != "__init__.py")
+
+
+def _payloads(run_id, workflow_name, records, changes):
+    """The two request bodies the backend expects (see contracts/extraction_contract.md)."""
+    return {"batch": to_contract_batch(run_id, workflow_name, records),
+            "change_batch": to_contract_changes(run_id, changes)}
 
 
 def run_workflow(workflow_name, url, run_id=None):
@@ -55,7 +62,8 @@ def run_workflow(workflow_name, url, run_id=None):
             save_snapshot(records, workflow_name)
             log(run_id, "completed", note="baseline saved, nothing to compare yet", records=len(records))
             return {**base, "state": "completed", "baseline": True,
-                    "records": records, "changes": [], "report": None}
+                    "records": records, "changes": [], "report": None,
+                    **_payloads(run_id, workflow_name, records, [])}
 
         log(run_id, "comparing", old=len(previous), new=len(records))
         changes = workflow.compare(previous, records)
@@ -68,7 +76,8 @@ def run_workflow(workflow_name, url, run_id=None):
         save_snapshot(records, workflow_name)
         log(run_id, status)
         return {**base, "state": status, "baseline": False,
-                "records": records, "changes": changes, "report": report}
+                "records": records, "changes": changes, "report": report,
+                **_payloads(run_id, workflow_name, records, changes)}
 
     except Exception as e:  # anything unexpected becomes a visible failure, not a crash
         return fail("unexpected_error", str(e))

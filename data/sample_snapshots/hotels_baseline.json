@@ -9,9 +9,10 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Seaside Resort Goa Goa Deluxe Room Rs 6,500 per night Available"
   },
   {
     "key": "seaside resort goa|suite",
@@ -23,9 +24,10 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Seaside Resort Goa Goa Suite Rs 11,000 per night Available"
   },
   {
     "key": "palm grove kerala|standard room",
@@ -37,9 +39,10 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Palm Grove Kerala Kochi Standard Room Rs 4,200 per night Available"
   },
   {
     "key": "heritage haveli jaipur|deluxe room",
@@ -51,9 +54,10 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Heritage Haveli Jaipur Jaipur Deluxe Room Rs 7,800 per night Available"
   },
   {
     "key": "snow peak lodge manali|standard room",
@@ -65,9 +69,10 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Snow Peak Lodge Manali Manali Standard Room Rs 3,500 per night Available"
   },
   {
     "key": "lakeview ooty|cottage",
@@ -79,11 +84,12 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.4,
     "notes": [
       "price not stated as a number"
-    ]
+    ],
+    "snippet": "Lakeview Ooty Ooty Cottage Price on request Available"
   },
   {
     "key": "city central mumbai|standard room",
@@ -95,8 +101,9 @@
     "currency": "INR",
     "availability": "available",
     "source_url": "http://localhost:8000/v1/hotels.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "City Central Mumbai Mumbai Standard Room Rs 5,000 per night Available"
   }
 ]

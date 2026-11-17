@@ -15,9 +15,10 @@
     "valid_text": "Valid till 12 Nov 2026",
     "valid_till": "2026-11-12",
     "source_url": "http://localhost:8000/v1/campaigns.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Homepage hero Diwali Dhamaka: Fly Happy, Pay Less Up to 30% off on domestic flights Grab the deal Valid till 12 Nov 2026"
   },
   {
     "key": "year-end-getaway",
@@ -35,9 +36,10 @@
     "valid_text": "Valid till 31 Dec 2026",
     "valid_till": "2026-12-31",
     "source_url": "http://localhost:8000/v1/campaigns.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Homepage strip Year-End Getaway Up to 15% off on beach holidays Explore beaches Valid till 31 Dec 2026"
   },
   {
     "key": "weekend-flash-deal",
@@ -55,9 +57,10 @@
     "valid_text": "Valid till 30 Nov 2026",
     "valid_till": "2026-11-30",
     "source_url": "http://localhost:8000/v1/campaigns.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Homepage strip Weekend Flash Deal Flat Rs 1,000 off on weekend stays Book a weekend Valid till 30 Nov 2026"
   },
   {
     "key": "student-travel-pass",
@@ -75,9 +78,10 @@
     "valid_text": "Valid till 31 Jan 2027",
     "valid_till": "2027-01-31",
     "source_url": "http://localhost:8000/v1/campaigns.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Search results Student Travel Pass: Explore More, Spend Less Extra 10% off with a valid student ID Book now Valid till 31 Jan 2027"
   },
   {
     "key": "winter-wonderland",
@@ -95,9 +99,10 @@
     "valid_text": "Valid till 15 Dec 2026",
     "valid_till": "2026-12-15",
     "source_url": "http://localhost:8000/v1/campaigns.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.95,
-    "notes": []
+    "notes": [],
+    "snippet": "Homepage strip Winter Wonderland Escapes Snow trips from Rs 9,999 See snow trips Valid till 15 Dec 2026"
   },
   {
     "key": "new-year-bash",
@@ -115,10 +120,11 @@
     "valid_text": "Dates to be announced",
     "valid_till": null,
     "source_url": "http://localhost:8000/v1/campaigns.html",
-    "timestamp": "2026-11-17T07:51:18",
+    "timestamp": "2026-11-17T12:50:34",
     "confidence": 0.6,
     "notes": [
       "no end date stated"
-    ]
+    ],
+    "snippet": "Search results Ring in the New Year Party stays in Goa, from Rs 14,999 Reserve now Dates to be announced"
   }
 ]

@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 from bs4 import BeautifulSoup
 from extraction.normalizers.cleaning import parse_discount, parse_date
-from extraction.parsers.extract import read
+from extraction.parsers.extract import read, card_snippet
 
 
 def clean_text(text):
@@ -57,6 +57,7 @@ def extract_campaigns(html, source_url):
             "valid_text": valid_text, "valid_till": valid_till,
             "source_url": source_url, "timestamp": timestamp,
             "confidence": confidence, "notes": notes,
+            "snippet": card_snippet(card),
         })
 
     return records

@@ -9,6 +9,11 @@ def read(card, selector):
     return tag.get_text(strip=True) if tag else ""
 
 
+def card_snippet(card):
+    """The visible text of the whole card with spaces tidied. Kept as evidence for reviewers."""
+    return " ".join(card.get_text(" ", strip=True).split())
+
+
 def extract_offers(html, source_url):
     soup = BeautifulSoup(html, "html.parser")
     timestamp = datetime.now().isoformat(timespec="seconds")
@@ -41,6 +46,7 @@ def extract_offers(html, source_url):
             "timestamp": timestamp,
             "confidence": confidence,
             "notes": notes,
+            "snippet": card_snippet(card),
         })
 
     return records

@@ -1,7 +1,7 @@
 from datetime import datetime
 from bs4 import BeautifulSoup
 from extraction.normalizers.cleaning import parse_price
-from extraction.parsers.extract import read
+from extraction.parsers.extract import read, card_snippet
 
 
 def extract_hotels(html, source_url):
@@ -47,6 +47,7 @@ def extract_hotels(html, source_url):
             "timestamp": timestamp,
             "confidence": confidence,
             "notes": notes,
+            "snippet": card_snippet(card),
         })
 
     return records
