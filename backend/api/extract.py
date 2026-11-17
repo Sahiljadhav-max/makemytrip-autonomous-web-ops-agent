@@ -11,7 +11,7 @@ from schemas import ExtractOut, ExtractRequest, ExtractedRecordOut
 router = APIRouter(prefix="/api/extract", tags=["extract"])
 
 # Records below this confidence are flagged (my own choice; the PDF only says to flag low confidence)
-LOW_CONFIDENCE_THRESHOLD = 0.6
+LOW_CONFIDENCE_THRESHOLD = 0.7
 
 
 def record_to_out(rec: ExtractedRecord) -> ExtractedRecordOut:
