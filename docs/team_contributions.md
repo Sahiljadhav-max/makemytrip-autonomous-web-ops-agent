@@ -9,3 +9,4 @@
 | 2026-11-16 | Sandhya Shree G M | Switched database from SQLite to Supabase PostgreSQL (env-based DATABASE_URL, RLS enabled on tasks and plans) |
 | 2026-11-16 | Sandhya Shree G M | Added runs table and POST /api/runs, GET /api/runs/{id}, POST /api/runs/{id}/state with job state validation and step log |
 | 2026-11-16 | Sandhya Shree G M | Added snapshots, extracted_records, comparisons, feedback and run_logs tables (models only) and enabled RLS in Supabase for the new tables |
+| 2026-11-17 | Sandhya Shree G M | Added POST /api/extract with confidence flagging, step log and run_logs entry |
