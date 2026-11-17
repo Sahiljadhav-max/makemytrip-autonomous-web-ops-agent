@@ -11,4 +11,4 @@
 | 2026-11-16 | Sandhya Shree G M | Added snapshots, extracted_records, comparisons, feedback and run_logs tables (models only) and enabled RLS in Supabase for the new tables |
 | 2026-11-17 | Sandhya Shree G M | Added POST /api/extract with confidence flagging, step log and run_logs entry |
 | 2026-11-17 | Sandhya Shree G M | Added POST /api/compare: matches records by entity against the baseline run, classifies new, removed and changed (price, offer, formatting, missing data), saves comparisons |
-| 2026-11-17 | Sahil Jadhav | Move engine(workflows) into repo layout, add config, redirect check and offline tests |
+| 2026-11-17 | Sahil Jadhav | Move engine(workflows) into repo layout, add config, redirect check and offline tests and fixed a bug in snapshot.py for empty file handling |
