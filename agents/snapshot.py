@@ -12,8 +12,12 @@ def load_snapshot(workflow="offers"):
     path = snapshot_path(workflow)
     if not path.exists():
         return None
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        print(f"Warning: {path} is empty or damaged, so treating this as the first run.")
+        return None
 
 
 def save_snapshot(records, workflow="offers"):

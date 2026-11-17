@@ -39,3 +39,11 @@ def test_backend_run_id_is_used_everywhere(engine, tmp_path):
 def test_run_id_is_generated_only_when_none_is_given(engine):
     out = engine.run_workflow("hotels", page_url("v1", "hotels"))
     assert isinstance(out["run_id"], str) and len(out["run_id"]) == 8
+
+def test_damaged_snapshot_is_treated_as_a_first_run(engine, tmp_path):
+    snap = tmp_path / "snapshots"
+    snap.mkdir()
+    (snap / "offers_latest.json").write_text("")
+    out = engine.run_workflow("offers", page_url("v1", "offers"))
+    assert out["state"] == "completed"
+    assert out["baseline"] is True
