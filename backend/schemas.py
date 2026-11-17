@@ -53,4 +53,42 @@ class RunOut(BaseModel):
     failure_reason: str
     step_log: list[dict]
     started_at: datetime
-    updated_at: datetime
+    updated_at: datetime 
+    
+    
+class ExtractedRecordIn(BaseModel):
+    entity: str = Field(min_length=1, max_length=300)
+    data: dict = {}
+    source_url: str = Field(min_length=1, max_length=1000)
+    confidence: float = Field(ge=0, le=1)
+    notes: str = ""
+
+
+class ExtractRequest(BaseModel):
+    run_id: int
+    workflow: str = Field(min_length=1, max_length=100)
+    snapshot_id: int | None = None
+    records: list[ExtractedRecordIn] = Field(min_length=1)
+
+
+class ExtractedRecordOut(BaseModel):
+    id: int
+    run_id: int
+    snapshot_id: int | None
+    workflow: str
+    entity: str
+    data: dict
+    source_url: str
+    confidence: float
+    low_confidence: bool
+    notes: str
+    extracted_at: datetime
+
+
+class ExtractOut(BaseModel):
+    run_id: int
+    total: int
+    low_confidence_count: int
+    records: list[ExtractedRecordOut]
+
+
