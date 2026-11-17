@@ -1,0 +1,111 @@
+{
+  "run_id": 21,
+  "workflow": "hotels",
+  "url": "http://localhost:8000/v1/hotels.html",
+  "state": "completed",
+  "baseline": true,
+  "records": [
+    {
+      "key": "seaside resort goa|deluxe room",
+      "name": "Seaside Resort Goa",
+      "city": "Goa",
+      "room": "Deluxe Room",
+      "price_text": "Rs 6,500 per night",
+      "price": 6500.0,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.95,
+      "notes": []
+    },
+    {
+      "key": "seaside resort goa|suite",
+      "name": "Seaside Resort Goa",
+      "city": "Goa",
+      "room": "Suite",
+      "price_text": "Rs 11,000 per night",
+      "price": 11000.0,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.95,
+      "notes": []
+    },
+    {
+      "key": "palm grove kerala|standard room",
+      "name": "Palm Grove Kerala",
+      "city": "Kochi",
+      "room": "Standard Room",
+      "price_text": "Rs 4,200 per night",
+      "price": 4200.0,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.95,
+      "notes": []
+    },
+    {
+      "key": "heritage haveli jaipur|deluxe room",
+      "name": "Heritage Haveli Jaipur",
+      "city": "Jaipur",
+      "room": "Deluxe Room",
+      "price_text": "Rs 7,800 per night",
+      "price": 7800.0,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.95,
+      "notes": []
+    },
+    {
+      "key": "snow peak lodge manali|standard room",
+      "name": "Snow Peak Lodge Manali",
+      "city": "Manali",
+      "room": "Standard Room",
+      "price_text": "Rs 3,500 per night",
+      "price": 3500.0,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.95,
+      "notes": []
+    },
+    {
+      "key": "lakeview ooty|cottage",
+      "name": "Lakeview Ooty",
+      "city": "Ooty",
+      "room": "Cottage",
+      "price_text": "Price on request",
+      "price": null,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.4,
+      "notes": [
+        "price not stated as a number"
+      ]
+    },
+    {
+      "key": "city central mumbai|standard room",
+      "name": "City Central Mumbai",
+      "city": "Mumbai",
+      "room": "Standard Room",
+      "price_text": "Rs 5,000 per night",
+      "price": 5000.0,
+      "currency": "INR",
+      "availability": "available",
+      "source_url": "http://localhost:8000/v1/hotels.html",
+      "timestamp": "2026-11-17T11:53:45",
+      "confidence": 0.95,
+      "notes": []
+    }
+  ],
+  "changes": [],
+  "report": null
+}
