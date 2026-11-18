@@ -43,6 +43,7 @@ class RunCreate(BaseModel):
 class RunStateUpdate(BaseModel):
     state: str
     message: str = ""
+    summary: str = ""
 
 
 class RunOut(BaseModel):
@@ -53,7 +54,8 @@ class RunOut(BaseModel):
     failure_reason: str
     step_log: list[dict]
     started_at: datetime
-    updated_at: datetime 
+    updated_at: datetime
+    summary: str = "" 
     
     
 class ExtractedRecordIn(BaseModel):

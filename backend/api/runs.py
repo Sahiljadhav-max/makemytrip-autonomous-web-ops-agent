@@ -31,6 +31,7 @@ def to_out(run: Run) -> RunOut:
         step_log=json.loads(run.step_log),
         started_at=run.started_at,
         updated_at=run.updated_at,
+        summary=run.summary,
     )
 
 
@@ -80,6 +81,8 @@ def update_state(run_id: int, payload: RunStateUpdate, db: Session = Depends(get
     run.updated_at = datetime.utcnow()
     if payload.state == "failed":
         run.failure_reason = payload.message
+    if payload.summary:
+        run.summary = payload.summary
     message = payload.message or f"Moved to {payload.state}"
     add_log(run, message)
     db.add(RunLog(run_id=run.id, state=payload.state, message=message))

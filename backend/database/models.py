@@ -37,6 +37,7 @@ class Run(Base):
     state: Mapped[str] = mapped_column(String(50), default="running")
     failure_reason: Mapped[str] = mapped_column(Text, default="")
     step_log: Mapped[str] = mapped_column(Text, default="[]")
+    summary: Mapped[str] = mapped_column(Text, default="")
     started_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
