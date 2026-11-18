@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database.db import get_db
-from database.models import Plan, Run, Task
+from database.models import Plan, Run, RunLog, Task
 from schemas import RunCreate, RunOut, RunStateUpdate
 
 router = APIRouter(prefix="/api/runs", tags=["runs"])
@@ -12,8 +12,8 @@ router = APIRouter(prefix="/api/runs", tags=["runs"])
 # Allowed moves between states (my own choice; the PDF lists the states but not the transitions)
 ALLOWED = {
     "running": ["extracting", "failed"],
-    "extracting": ["comparing", "failed", "pending_review"],
-    "comparing": ["reasoning", "failed", "pending_review"],
+    "extracting": ["comparing", "completed", "failed", "pending_review"],
+    "comparing": ["reasoning", "completed", "failed", "pending_review"],
     "reasoning": ["completed", "failed", "pending_review"],
     "pending_review": ["completed", "failed"],
     "completed": [],
@@ -80,7 +80,9 @@ def update_state(run_id: int, payload: RunStateUpdate, db: Session = Depends(get
     run.updated_at = datetime.utcnow()
     if payload.state == "failed":
         run.failure_reason = payload.message
-    add_log(run, payload.message or f"Moved to {payload.state}")
+    message = payload.message or f"Moved to {payload.state}"
+    add_log(run, message)
+    db.add(RunLog(run_id=run.id, state=payload.state, message=message))
     task = db.get(Task, run.task_id)
     task.status = payload.state
     db.commit()
