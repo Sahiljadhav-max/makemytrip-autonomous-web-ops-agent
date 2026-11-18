@@ -59,6 +59,12 @@ def create_run(payload: RunCreate, db: Session = Depends(get_db)):
     return to_out(run)
 
 
+@router.get("", response_model=list[RunOut])
+def list_runs(db: Session = Depends(get_db)):
+    runs = db.query(Run).order_by(Run.id.desc()).all()
+    return [to_out(run) for run in runs]
+
+    
 @router.get("/{run_id}", response_model=RunOut)
 def get_run(run_id: int, db: Session = Depends(get_db)):
     run = db.get(Run, run_id)
