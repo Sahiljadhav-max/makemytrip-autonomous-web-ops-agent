@@ -13,3 +13,5 @@
 | 2026-11-17 | Sandhya Shree G M | Added POST /api/compare: matches records by entity against the baseline run, classifies new, removed and changed (price, offer, formatting, missing data), saves comparisons |
 | 2026-11-17 | Sahil Jadhav | Move engine(workflows) into repo layout, add config, redirect check and offline tests and fixed a bug in snapshot.py for empty file handling |
 | 2026-11-17 | Sahil Jadhav | Added API contract and sample data and Added contract fields, adapter and validator |
+| 2026-11-18 | Sandhya Shree G M | Loosened the run state moves (extracting to completed, comparing to completed or pending_review) and state changes now write a run_logs row |
+| 2026-11-18 | Sandhya Shree G M | Added a summary column to runs (models, schemas, runs.py); the state endpoint can save a summary |
