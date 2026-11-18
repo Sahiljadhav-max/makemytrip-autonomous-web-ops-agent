@@ -15,3 +15,5 @@
 | 2026-11-17 | Sahil Jadhav | Added API contract and sample data and Added contract fields, adapter and validator |
 | 2026-11-18 | Sandhya Shree G M | Loosened the run state moves (extracting to completed, comparing to completed or pending_review) and state changes now write a run_logs row |
 | 2026-11-18 | Sandhya Shree G M | Added a summary column to runs (models, schemas, runs.py); the state endpoint can save a summary |
+| 2026-11-18 | Sandhya Shree G M | Added GET /api/runs, which returns all runs newest first |
+| 2026-11-18 | Sandhya Shree G M | Added POST /api/feedback: saves reviewer decisions (accepted, rejected, corrected) with an optional comparison id and note |
