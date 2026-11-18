@@ -94,3 +94,19 @@ class ExtractOut(BaseModel):
     records: list[ExtractedRecordOut]
 
 
+class FeedbackCreate(BaseModel):
+    run_id: int
+    comparison_id: int | None = None
+    reviewer: str = Field(min_length=1, max_length=200)
+    decision: str
+    note: str = ""
+
+
+class FeedbackOut(BaseModel):
+    id: int
+    run_id: int
+    comparison_id: int | None
+    reviewer: str
+    decision: str
+    note: str
+    created_at: datetime
