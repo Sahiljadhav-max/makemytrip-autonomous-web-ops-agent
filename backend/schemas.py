@@ -55,7 +55,8 @@ class RunOut(BaseModel):
     step_log: list[dict]
     started_at: datetime
     updated_at: datetime
-    summary: str = "" 
+    summary: str = ""
+    workflow: str | None = None 
     
     
 class ExtractedRecordIn(BaseModel):

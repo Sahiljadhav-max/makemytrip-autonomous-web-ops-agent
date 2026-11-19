@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database.db import get_db
-from database.models import Plan, Run, RunLog, Task
+from database.models import ExtractedRecord, Plan, Run, RunLog, Task
 from schemas import RunCreate, RunOut, RunStateUpdate
 
 router = APIRouter(prefix="/api/runs", tags=["runs"])
@@ -21,7 +21,17 @@ ALLOWED = {
 }
 
 
-def to_out(run: Run) -> RunOut:
+def get_workflow(db: Session, run_id: int):
+    row = (
+        db.query(ExtractedRecord.workflow)
+        .filter(ExtractedRecord.run_id == run_id)
+        .order_by(ExtractedRecord.id)
+        .first()
+    )
+    return row[0] if row else None
+
+
+def to_out(run: Run, db: Session = None) -> RunOut:
     return RunOut(
         id=run.id,
         task_id=run.task_id,
@@ -32,6 +42,7 @@ def to_out(run: Run) -> RunOut:
         started_at=run.started_at,
         updated_at=run.updated_at,
         summary=run.summary,
+        workflow=get_workflow(db, run.id) if db is not None else None,
     )
 
 
@@ -56,21 +67,21 @@ def create_run(payload: RunCreate, db: Session = Depends(get_db)):
     db.add(run)
     db.commit()
     db.refresh(run)
-    return to_out(run)
+    return to_out(run, db)
 
 
 @router.get("", response_model=list[RunOut])
 def list_runs(db: Session = Depends(get_db)):
     runs = db.query(Run).order_by(Run.id.desc()).all()
-    return [to_out(run) for run in runs]
+    return [to_out(run, db) for run in runs]
 
-    
+
 @router.get("/{run_id}", response_model=RunOut)
 def get_run(run_id: int, db: Session = Depends(get_db)):
     run = db.get(Run, run_id)
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
-    return to_out(run)
+    return to_out(run, db)
 
 
 @router.post("/{run_id}/state", response_model=RunOut)
@@ -96,4 +107,4 @@ def update_state(run_id: int, payload: RunStateUpdate, db: Session = Depends(get
     task.status = payload.state
     db.commit()
     db.refresh(run)
-    return to_out(run)
+    return to_out(run, db)

@@ -21,3 +21,5 @@
 | 2026-11-19 | Sahil Jadhav | Added extraction_contract.md |
 | 2026-11-19 | Sahil Jadhav | Connected the engine to the backend: POST /api/runs/{id}/execute runs a workflow in the background and saves records, changes and the report; GET /api/runs/{id}/result returns them; added 7 tests and docs/backend_connection.md |
 | 2026-11-19 | Sahil Jadhav | Update contract and samples to match the real API |
+| 2026-11-19 | Sandhya Shree G M | Added workflow to run output, summary stored with any final state, GET /api/runs/{id}/result |
+| 2026-11-19 | Sandhya Shree G M | Added GET /api/stats: runs per state, runs per failure reason, share of records needing review, feedback count per decision |
