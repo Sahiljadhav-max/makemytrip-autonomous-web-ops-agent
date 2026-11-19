@@ -1,0 +1,442 @@
+/* =====================================
+   MakeMyTrip Operations Design System
+   Professional Operations Theme
+===================================== */
+
+:root {
+    --navy: #0f2747;
+    --navy-deep: #091b33;
+    --blue: #315b82;
+    --blue-hover: #264b6d;
+
+    --orange: #e87524;
+    --orange-soft: #fff3e8;
+
+    --background: #f5f7fa;
+    --surface: #ffffff;
+
+    --text: #18283d;
+    --muted: #5f6f82;
+    --label: #425466;
+    --placeholder: #8b98a8;
+
+    --border: #d8e0e8;
+    --border-focus: #557da3;
+
+    --success: #287a55;
+}
+
+
+/* =====================================
+   Main Application
+===================================== */
+
+.stApp {
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.block-container {
+    max-width: 1500px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+
+/* =====================================
+   Main Header
+===================================== */
+
+.main-header {
+    background: linear-gradient(
+        115deg,
+        var(--navy-deep),
+        var(--navy)
+    );
+    padding: 30px 34px;
+    border-radius: 14px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 16px rgba(15, 39, 71, 0.10);
+}
+
+.main-header h1 {
+    color: #ffffff !important;
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.main-header p {
+    color: #d9e4ef !important;
+    font-size: 15px;
+    margin-top: 8px;
+}
+
+
+/* =====================================
+   Sidebar
+===================================== */
+
+section[data-testid="stSidebar"] {
+    background: var(--navy-deep);
+    border-right: 1px solid #1c3553;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #f8fafc;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 7px;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    background: transparent;
+    padding: 11px 12px;
+    border-radius: 8px;
+    transition: 0.2s ease;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background: #183653;
+}
+
+
+/* =====================================
+   Headings & General Text
+===================================== */
+
+h1,
+h2,
+h3 {
+    color: var(--navy);
+    font-weight: 750;
+}
+
+h1 {
+    font-size: 30px;
+}
+
+h2 {
+    font-size: 23px;
+}
+
+h3 {
+    font-size: 19px;
+}
+
+
+
+/* =====================================
+   Form Labels
+===================================== */
+
+.stTextInput label,
+.stTextArea label,
+.stSelectbox label,
+.stDateInput label,
+.stNumberInput label,
+.stMultiSelect label {
+    color: var(--label) !important;
+    font-weight: 600 !important;
+}
+
+
+/* =====================================
+   Text Inputs / Text Areas
+===================================== */
+
+.stTextInput input,
+.stTextArea textarea,
+.stDateInput input,
+.stNumberInput input {
+    border-radius: 8px !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface) !important;
+
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+
+    caret-color: var(--navy);
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus,
+.stDateInput input:focus,
+.stNumberInput input:focus {
+    border-color: var(--border-focus) !important;
+    box-shadow: 0 0 0 1px var(--border-focus) !important;
+}
+
+
+/* =====================================
+   Placeholder Text
+===================================== */
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder,
+.stDateInput input::placeholder,
+.stNumberInput input::placeholder {
+    color: var(--placeholder) !important;
+    -webkit-text-fill-color: var(--placeholder) !important;
+    opacity: 1 !important;
+}
+
+
+/* =====================================
+   Select Boxes
+===================================== */
+
+.stSelectbox div[data-baseweb="select"],
+.stMultiSelect div[data-baseweb="select"] {
+    border-radius: 8px;
+}
+
+.stSelectbox div[data-baseweb="select"] > div,
+.stMultiSelect div[data-baseweb="select"] > div {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.stSelectbox div[data-baseweb="select"] span {
+    color: var(--text) !important;
+}
+
+
+/* =====================================
+   Buttons
+===================================== */
+
+.stButton > button,
+.stFormSubmitButton > button {
+    background: var(--blue);
+    color: #ffffff !important;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 10px 18px;
+
+    font-weight: 700;
+    min-height: 42px;
+
+    box-shadow: 0 2px 5px rgba(15, 39, 71, 0.10);
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background: var(--blue-hover);
+    color: #ffffff !important;
+    border: none;
+
+    box-shadow: 0 4px 10px rgba(15, 39, 71, 0.14);
+    transform: translateY(-1px);
+}
+
+.stButton > button:focus,
+.stFormSubmitButton > button:focus {
+    color: #ffffff !important;
+}
+
+
+/* =====================================
+   Primary Buttons
+   Small MakeMyTrip Accent
+===================================== */
+
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"] {
+    background: var(--orange);
+    color: #ffffff !important;
+}
+
+.stButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button[kind="primary"]:hover {
+    background: #d96618;
+}
+
+
+/* =====================================
+   Forms
+===================================== */
+
+div[data-testid="stForm"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 12px;
+
+    box-shadow: 0 2px 8px rgba(15, 39, 71, 0.035);
+}
+
+
+/* =====================================
+   Metrics
+===================================== */
+
+div[data-testid="stMetric"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+    padding: 19px;
+
+    box-shadow: 0 2px 8px rgba(15, 39, 71, 0.04);
+}
+
+div[data-testid="stMetricLabel"],
+div[data-testid="stMetricLabel"] * {
+    color: #526579 !important;
+    -webkit-text-fill-color: #526579 !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stMetricValue"] {
+    color: var(--navy);
+    font-weight: 800;
+}
+
+
+/* =====================================
+   Expanders
+===================================== */
+
+div[data-testid="stExpander"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+
+/* =====================================
+   Alerts
+===================================== */
+
+div[data-testid="stAlert"] {
+    border-radius: 9px;
+}
+
+
+/* =====================================
+   Captions / Secondary Text
+===================================== */
+
+.stCaption,
+small {
+    color: var(--muted) !important;
+}
+
+
+/* =====================================
+   Progress Bar
+===================================== */
+
+div[data-testid="stProgressBar"] > div {
+    border-radius: 10px;
+}
+
+
+/* =====================================
+   Dividers
+===================================== */
+
+hr {
+    border-color: var(--border);
+    margin-top: 22px;
+    margin-bottom: 22px;
+}
+
+
+/* =====================================
+   Tables
+===================================== */
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+
+/* =====================================
+   JSON / Code Areas
+===================================== */
+
+code {
+    border-radius: 6px;
+}
+
+
+/* =====================================
+   Footer
+===================================== */
+
+footer {
+    visibility: hidden;
+}
+
+/* =====================================
+   Streamlit Alerts / Status Messages
+===================================== */
+
+div[data-testid="stAlert"] {
+    border-radius: 9px;
+}
+
+/* Force all text inside Streamlit alerts to be readable */
+div[data-testid="stAlert"] *,
+div[data-baseweb="notification"] * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Icons should also remain visible */
+div[data-testid="stAlert"] svg,
+div[data-baseweb="notification"] svg {
+    fill: #ffffff !important;
+    color: #ffffff !important;
+}
+
+/* =====================================
+   FINAL METRIC LABEL OVERRIDE
+===================================== */
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricLabel"] p,
+[data-testid="stMetricLabel"] div {
+    color: #526579 !important;
+    -webkit-text-fill-color: #526579 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stMetricLabel"] {
+    font-weight: 600 !important;
+}
+
+/* =====================================
+   Mobile / Smaller Screens
+===================================== */
+
+@media (max-width: 768px) {
+
+    .block-container {
+        padding: 1rem;
+    }
+
+    .main-header {
+        padding: 22px;
+    }
+
+    .main-header h1 {
+        font-size: 27px;
+    }
+}

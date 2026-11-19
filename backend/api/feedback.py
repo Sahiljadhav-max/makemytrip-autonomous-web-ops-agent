@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from datetime import datetime
 
 from database.db import get_db
 from database.models import Comparison, Feedback, Run
@@ -34,6 +35,18 @@ def create_feedback(payload: FeedbackCreate, db: Session = Depends(get_db)):
         note=payload.note,
     )
     db.add(feedback)
+
+    # A human decision resolves a run waiting for review.
+    if run.state == "pending_review":
+        run.state = "completed"
+        run.updated_at = datetime.utcnow()
+        run.summary = (
+            f"{run.summary}\n\n"
+            f"Human review completed by {payload.reviewer}. "
+            f"Decision: {payload.decision}."
+        )
+
     db.commit()
     db.refresh(feedback)
+
     return feedback
