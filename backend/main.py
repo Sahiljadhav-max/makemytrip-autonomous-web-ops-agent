@@ -13,6 +13,7 @@ from api.compare import router as compare_router
 from api.baseline import router as baseline_router
 from api.feedback import router as feedback_router
 from api.result import router as result_router
+from api.stats import router as stats_router
 
 # Create the tables in the database if they don't exist yet
 Base.metadata.create_all(bind=engine)
@@ -43,6 +44,7 @@ app.include_router(compare_router)
 app.include_router(baseline_router)
 app.include_router(feedback_router)
 app.include_router(result_router)
+app.include_router(stats_router)
 
 
 @app.get("/health")
