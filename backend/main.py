@@ -1,4 +1,7 @@
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from database.db import Base, engine
 from database import models  # noqa: F401  (loads the tables so Base knows about them)
@@ -14,6 +17,23 @@ from api.feedback import router as feedback_router
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="MakeMyTrip Web Ops Agent API")
+
+# CORS: allow the frontend to call this API.
+# Add more origins later with: CORS_ORIGINS=http://localhost:3000,https://her-app.vercel.app
+origins = [
+    o.strip()
+    for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    if o.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(tasks_router)
 app.include_router(plans_router)
 app.include_router(runs_router)
