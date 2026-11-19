@@ -44,13 +44,11 @@ app.include_router(extract_router)
 app.include_router(compare_router)
 app.include_router(baseline_router)
 app.include_router(feedback_router)
-<<<<<<< HEAD
 app.include_router(engine_router) 
-=======
 app.include_router(result_router)
 app.include_router(stats_router)
 
->>>>>>> 51862acedcf41a5fa4ba872feada8b93c928537a
+
 
 @app.get("/health")
 def health_check():
