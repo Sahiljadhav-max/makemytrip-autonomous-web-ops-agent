@@ -1,158 +1,288 @@
 {
-  "run_id": 22,
-  "workflow": "hotels",
-  "url": "http://localhost:8000/v2/hotels.html",
-  "state": "pending_review",
+  "run": {
+    "id": 4,
+    "task_id": 4,
+    "plan_id": 4,
+    "state": "pending_review",
+    "failure_reason": "",
+    "step_log": [
+      {
+        "time": "2026-11-19T11:54:11.400916",
+        "state": "running",
+        "message": "Run started"
+      },
+      {
+        "time": "2026-11-19T11:54:11.408711",
+        "state": "running",
+        "message": "Engine started"
+      },
+      {
+        "time": "2026-11-19T11:54:12.375682",
+        "state": "extracting",
+        "message": "Engine read 7 records from http://localhost:8000/v2/hotels.html"
+      },
+      {
+        "time": "2026-11-19T11:54:12.379260",
+        "state": "extracting",
+        "message": "Extracted 7 records (0 need review)"
+      },
+      {
+        "time": "2026-11-19T11:54:12.384217",
+        "state": "comparing",
+        "message": "Comparing with the previous run (8 items)"
+      },
+      {
+        "time": "2026-11-19T11:54:12.388548",
+        "state": "comparing",
+        "message": "Saved 8 change(s)"
+      },
+      {
+        "time": "2026-11-19T11:54:12.394463",
+        "state": "pending_review",
+        "message": "Comparison finished"
+      }
+    ],
+    "started_at": "2026-11-19T11:54:11.401866",
+    "updated_at": "2026-11-19T11:54:12.394441",
+    "summary": "Hotel rate report: SkyNest Holidays\nOwner: Revenue / Operations\nResult: 5 business-relevant change(s), 1 need human confirmation, 1 small price move(s) ignored, 1 unchanged.\n\nWhat changed:\n- [CHANGED] Seaside Resort Goa (Deluxe Room): price Rs 6,500 -> Rs 7,800 (+20.0%) (confidence 0.95)\n- [CHANGED] Heritage Haveli Jaipur (Deluxe Room): price Rs 7,800 -> Rs 7,020 (-10.0%) (confidence 0.95)\n- [CHANGED] Snow Peak Lodge Manali (Standard Room): availability available -> sold_out (confidence 0.95)\n- [NEW] Beach Breeze Goa (Standard Room): New listing: Rs 3,900 per night (confidence 0.95)\n- [REMOVED] City Central Mumbai (Standard Room): Listing removed (was Rs 5,000 per night) (confidence 0.95)\n\nNeeds human confirmation before any action:\n- Lakeview Ooty (Cottage): Price was 'Price on request', now 'Rs 4,800 per night' (confidence 0.4)\n\nWhy it matters: rate moves, sold-out rooms, and new or removed listings show how the market is shifting and may justify reviewing our own pricing and inventory."
+  },
   "baseline": false,
+  "report": "Hotel rate report: SkyNest Holidays\nOwner: Revenue / Operations\nResult: 5 business-relevant change(s), 1 need human confirmation, 1 small price move(s) ignored, 1 unchanged.\n\nWhat changed:\n- [CHANGED] Seaside Resort Goa (Deluxe Room): price Rs 6,500 -> Rs 7,800 (+20.0%) (confidence 0.95)\n- [CHANGED] Heritage Haveli Jaipur (Deluxe Room): price Rs 7,800 -> Rs 7,020 (-10.0%) (confidence 0.95)\n- [CHANGED] Snow Peak Lodge Manali (Standard Room): availability available -> sold_out (confidence 0.95)\n- [NEW] Beach Breeze Goa (Standard Room): New listing: Rs 3,900 per night (confidence 0.95)\n- [REMOVED] City Central Mumbai (Standard Room): Listing removed (was Rs 5,000 per night) (confidence 0.95)\n\nNeeds human confirmation before any action:\n- Lakeview Ooty (Cottage): Price was 'Price on request', now 'Rs 4,800 per night' (confidence 0.4)\n\nWhy it matters: rate moves, sold-out rooms, and new or removed listings show how the market is shifting and may justify reviewing our own pricing and inventory.",
   "records": [
     {
-      "key": "seaside resort goa|deluxe room",
-      "name": "Seaside Resort Goa",
-      "city": "Goa",
-      "room": "Deluxe Room",
-      "price_text": "Rs 7,800 per night",
-      "price": 7800.0,
+      "id": 17,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Seaside Resort Goa (Deluxe Room)",
+      "observed_value": "Rs 7,800 per night",
+      "value_type": "price",
+      "numeric_value": 7800.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Seaside Resort Goa Goa Deluxe Room Rs 7,800 per night Available",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Goa",
+        "room": "Deluxe Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379666"
     },
     {
-      "key": "seaside resort goa|suite",
-      "name": "Seaside Resort Goa",
-      "city": "Goa",
-      "room": "Suite",
-      "price_text": "Rs 11,200 per night",
-      "price": 11200.0,
+      "id": 18,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Seaside Resort Goa (Suite)",
+      "observed_value": "Rs 11,200 per night",
+      "value_type": "price",
+      "numeric_value": 11200.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Seaside Resort Goa Goa Suite Rs 11,200 per night Available",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Goa",
+        "room": "Suite",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379668"
     },
     {
-      "key": "palm grove kerala|standard room",
-      "name": "Palm Grove Kerala",
-      "city": "Kochi",
-      "room": "Standard Room",
-      "price_text": "Rs 4,200 per night",
-      "price": 4200.0,
+      "id": 19,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Palm Grove Kerala (Standard Room)",
+      "observed_value": "Rs 4,200 per night",
+      "value_type": "price",
+      "numeric_value": 4200.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Palm Grove Kerala Kochi Standard Room Rs 4,200 per night Available",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Kochi",
+        "room": "Standard Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379669"
     },
     {
-      "key": "heritage haveli jaipur|deluxe room",
-      "name": "Heritage Haveli Jaipur",
-      "city": "Jaipur",
-      "room": "Deluxe Room",
-      "price_text": "Rs 7,020 per night",
-      "price": 7020.0,
+      "id": 20,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Heritage Haveli Jaipur (Deluxe Room)",
+      "observed_value": "Rs 7,020 per night",
+      "value_type": "price",
+      "numeric_value": 7020.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Heritage Haveli Jaipur Jaipur Deluxe Room Rs 7,020 per night Available",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Jaipur",
+        "room": "Deluxe Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379670"
     },
     {
-      "key": "snow peak lodge manali|standard room",
-      "name": "Snow Peak Lodge Manali",
-      "city": "Manali",
-      "room": "Standard Room",
-      "price_text": "Rs 3,500 per night",
-      "price": 3500.0,
+      "id": 21,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Snow Peak Lodge Manali (Standard Room)",
+      "observed_value": "Rs 3,500 per night",
+      "value_type": "price",
+      "numeric_value": 3500.0,
       "currency": "INR",
-      "availability": "sold_out",
+      "snippet": "Snow Peak Lodge Manali Manali Standard Room Rs 3,500 per night Sold out",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Manali",
+        "room": "Standard Room",
+        "availability": "sold_out"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379671"
     },
     {
-      "key": "lakeview ooty|cottage",
-      "name": "Lakeview Ooty",
-      "city": "Ooty",
-      "room": "Cottage",
-      "price_text": "Rs 4,800 per night",
-      "price": 4800.0,
+      "id": 22,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Lakeview Ooty (Cottage)",
+      "observed_value": "Rs 4,800 per night",
+      "value_type": "price",
+      "numeric_value": 4800.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Lakeview Ooty Ooty Cottage Rs 4,800 per night Available",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Ooty",
+        "room": "Cottage",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379672"
     },
     {
-      "key": "beach breeze goa|standard room",
-      "name": "Beach Breeze Goa",
-      "city": "Goa",
-      "room": "Standard Room",
-      "price_text": "Rs 3,900 per night",
-      "price": 3900.0,
+      "id": 23,
+      "run_id": 4,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Beach Breeze Goa (Standard Room)",
+      "observed_value": "Rs 3,900 per night",
+      "value_type": "price",
+      "numeric_value": 3900.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Beach Breeze Goa Goa Standard Room Rs 3,900 per night Available",
       "source_url": "http://localhost:8000/v2/hotels.html",
-      "timestamp": "2026-11-17T11:53:46",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:12",
+      "data": {
+        "city": "Goa",
+        "room": "Standard Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:12.379673"
     }
   ],
   "changes": [
     {
-      "name": "Seaside Resort Goa (Deluxe Room)",
+      "id": 7,
+      "run_id": 4,
+      "entity": "Seaside Resort Goa (Deluxe Room)",
       "kind": "changed",
       "detail": "price Rs 6,500 -> Rs 7,800 (+20.0%)",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389132"
     },
     {
-      "name": "Seaside Resort Goa (Suite)",
+      "id": 8,
+      "run_id": 4,
+      "entity": "Seaside Resort Goa (Suite)",
       "kind": "noise",
       "detail": "Small price move +1.8% (under 5%, ignored)",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389136"
     },
     {
-      "name": "Palm Grove Kerala (Standard Room)",
+      "id": 9,
+      "run_id": 4,
+      "entity": "Palm Grove Kerala (Standard Room)",
       "kind": "unchanged",
       "detail": "No change",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389137"
     },
     {
-      "name": "Heritage Haveli Jaipur (Deluxe Room)",
+      "id": 10,
+      "run_id": 4,
+      "entity": "Heritage Haveli Jaipur (Deluxe Room)",
       "kind": "changed",
       "detail": "price Rs 7,800 -> Rs 7,020 (-10.0%)",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389138"
     },
     {
-      "name": "Snow Peak Lodge Manali (Standard Room)",
+      "id": 11,
+      "run_id": 4,
+      "entity": "Snow Peak Lodge Manali (Standard Room)",
       "kind": "changed",
       "detail": "availability available -> sold_out",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389139"
     },
     {
-      "name": "Lakeview Ooty (Cottage)",
+      "id": 12,
+      "run_id": 4,
+      "entity": "Lakeview Ooty (Cottage)",
       "kind": "missing_data",
       "detail": "Price was 'Price on request', now 'Rs 4,800 per night'",
-      "confidence": 0.4
+      "confidence": 0.4,
+      "created_at": "2026-11-19T11:54:12.389140"
     },
     {
-      "name": "Beach Breeze Goa (Standard Room)",
+      "id": 13,
+      "run_id": 4,
+      "entity": "Beach Breeze Goa (Standard Room)",
       "kind": "new",
       "detail": "New listing: Rs 3,900 per night",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389141"
     },
     {
-      "name": "City Central Mumbai (Standard Room)",
+      "id": 14,
+      "run_id": 4,
+      "entity": "City Central Mumbai (Standard Room)",
       "kind": "removed",
       "detail": "Listing removed (was Rs 5,000 per night)",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:12.389142"
     }
-  ],
-  "report": "Hotel rate report: SkyNest Holidays\nOwner: Revenue / Operations\nResult: 5 business-relevant change(s), 1 need human confirmation, 1 small price move(s) ignored, 1 unchanged.\n\nWhat changed:\n- [CHANGED] Seaside Resort Goa (Deluxe Room): price Rs 6,500 -> Rs 7,800 (+20.0%) (confidence 0.95)\n- [CHANGED] Heritage Haveli Jaipur (Deluxe Room): price Rs 7,800 -> Rs 7,020 (-10.0%) (confidence 0.95)\n- [CHANGED] Snow Peak Lodge Manali (Standard Room): availability available -> sold_out (confidence 0.95)\n- [NEW] Beach Breeze Goa (Standard Room): New listing: Rs 3,900 per night (confidence 0.95)\n- [REMOVED] City Central Mumbai (Standard Room): Listing removed (was Rs 5,000 per night) (confidence 0.95)\n\nNeeds human confirmation before any action:\n- Lakeview Ooty (Cottage): Price was 'Price on request', now 'Rs 4,800 per night' (confidence 0.4)\n\nWhy it matters: rate moves, sold-out rooms, and new or removed listings show how the market is shifting and may justify reviewing our own pricing and inventory."
+  ]
 }

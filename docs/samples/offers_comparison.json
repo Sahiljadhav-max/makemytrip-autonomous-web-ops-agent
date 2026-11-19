@@ -1,92 +1,193 @@
 {
-  "run_id": 12,
-  "workflow": "offers",
-  "url": "http://localhost:8000/v2/offers.html",
-  "state": "pending_review",
+  "run": {
+    "id": 2,
+    "task_id": 2,
+    "plan_id": 2,
+    "state": "pending_review",
+    "failure_reason": "",
+    "step_log": [
+      {
+        "time": "2026-11-19T11:54:08.884879",
+        "state": "running",
+        "message": "Run started"
+      },
+      {
+        "time": "2026-11-19T11:54:08.890453",
+        "state": "running",
+        "message": "Engine started"
+      },
+      {
+        "time": "2026-11-19T11:54:09.803253",
+        "state": "extracting",
+        "message": "Engine read 4 records from http://localhost:8000/v2/offers.html"
+      },
+      {
+        "time": "2026-11-19T11:54:09.807113",
+        "state": "extracting",
+        "message": "Extracted 4 records (0 need review)"
+      },
+      {
+        "time": "2026-11-19T11:54:09.810837",
+        "state": "comparing",
+        "message": "Comparing with the previous run (6 items)"
+      },
+      {
+        "time": "2026-11-19T11:54:09.815142",
+        "state": "comparing",
+        "message": "Saved 6 change(s)"
+      },
+      {
+        "time": "2026-11-19T11:54:09.821988",
+        "state": "pending_review",
+        "message": "Comparison finished"
+      }
+    ],
+    "started_at": "2026-11-19T11:54:08.885403",
+    "updated_at": "2026-11-19T11:54:09.821968",
+    "summary": "Competitor offer report: SkyNest Holidays\nOwner: Growth / Marketing\nResult: 5 business-relevant change(s), 1 need human confirmation, 0 unchanged.\n\nWhat changed:\n- [NEW] Diwali Flash Sale: New offer: Up to 30% off (confidence 0.95)\n- [CHANGED] Goa Year-End Escape: discount Up to 15% off -> Up to 25% off (confidence 0.95)\n- [CHANGED] Kerala Backwater Special: validity 2026-11-30 -> 2026-12-15 (confidence 0.95)\n- [REMOVED] Andaman Beach Break: Offer removed (was 20% off) (confidence 0.95)\n- [REMOVED] Manali Snow Trip: Offer removed (was Flat Rs 2,000 off) (confidence 0.95)\n\nNeeds human confirmation before any action:\n- Ooty Hill Retreat: Discount was 'Special price, see details', now '10% off' (confidence 0.4)\n\nWhy it matters: competitor discounts, deadlines, and new or removed offers can affect our own campaign pricing and timing."
+  },
   "baseline": false,
+  "report": "Competitor offer report: SkyNest Holidays\nOwner: Growth / Marketing\nResult: 5 business-relevant change(s), 1 need human confirmation, 0 unchanged.\n\nWhat changed:\n- [NEW] Diwali Flash Sale: New offer: Up to 30% off (confidence 0.95)\n- [CHANGED] Goa Year-End Escape: discount Up to 15% off -> Up to 25% off (confidence 0.95)\n- [CHANGED] Kerala Backwater Special: validity 2026-11-30 -> 2026-12-15 (confidence 0.95)\n- [REMOVED] Andaman Beach Break: Offer removed (was 20% off) (confidence 0.95)\n- [REMOVED] Manali Snow Trip: Offer removed (was Flat Rs 2,000 off) (confidence 0.95)\n\nNeeds human confirmation before any action:\n- Ooty Hill Retreat: Discount was 'Special price, see details', now '10% off' (confidence 0.4)\n\nWhy it matters: competitor discounts, deadlines, and new or removed offers can affect our own campaign pricing and timing.",
   "records": [
     {
-      "name": "Diwali Flash Sale",
-      "discount_text": "Up to 30% off",
-      "discount_type": "percent",
-      "discount_value": 30.0,
-      "valid_till": "2026-11-12",
+      "id": 6,
+      "run_id": 2,
+      "snapshot_id": null,
+      "workflow": "offers",
+      "entity": "Diwali Flash Sale",
+      "observed_value": "Up to 30% off",
+      "value_type": "percent",
+      "numeric_value": 30.0,
+      "currency": null,
+      "snippet": "Diwali Flash Sale Up to 30% off Valid till 12 Nov 2026",
       "source_url": "http://localhost:8000/v2/offers.html",
-      "timestamp": "2026-11-17T11:53:44",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:09",
+      "data": {
+        "valid_till": "2026-11-12"
+      },
+      "extracted_at": "2026-11-19T11:54:09.807524"
     },
     {
-      "name": "Goa Year-End Escape",
-      "discount_text": "Up to 25% off",
-      "discount_type": "percent",
-      "discount_value": 25.0,
-      "valid_till": "2026-12-31",
+      "id": 7,
+      "run_id": 2,
+      "snapshot_id": null,
+      "workflow": "offers",
+      "entity": "Goa Year-End Escape",
+      "observed_value": "Up to 25% off",
+      "value_type": "percent",
+      "numeric_value": 25.0,
+      "currency": null,
+      "snippet": "Goa Year-End Escape Up to 25% off Valid till 31 Dec 2026",
       "source_url": "http://localhost:8000/v2/offers.html",
-      "timestamp": "2026-11-17T11:53:44",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:09",
+      "data": {
+        "valid_till": "2026-12-31"
+      },
+      "extracted_at": "2026-11-19T11:54:09.807526"
     },
     {
-      "name": "Kerala Backwater Special",
-      "discount_text": "10% off",
-      "discount_type": "percent",
-      "discount_value": 10.0,
-      "valid_till": "2026-12-15",
+      "id": 8,
+      "run_id": 2,
+      "snapshot_id": null,
+      "workflow": "offers",
+      "entity": "Kerala Backwater Special",
+      "observed_value": "10% off",
+      "value_type": "percent",
+      "numeric_value": 10.0,
+      "currency": null,
+      "snippet": "Kerala Backwater Special 10% off Valid till 15 Dec 2026",
       "source_url": "http://localhost:8000/v2/offers.html",
-      "timestamp": "2026-11-17T11:53:44",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:09",
+      "data": {
+        "valid_till": "2026-12-15"
+      },
+      "extracted_at": "2026-11-19T11:54:09.807527"
     },
     {
-      "name": "Ooty Hill Retreat",
-      "discount_text": "10% off",
-      "discount_type": "percent",
-      "discount_value": 10.0,
-      "valid_till": "2026-12-10",
+      "id": 9,
+      "run_id": 2,
+      "snapshot_id": null,
+      "workflow": "offers",
+      "entity": "Ooty Hill Retreat",
+      "observed_value": "10% off",
+      "value_type": "percent",
+      "numeric_value": 10.0,
+      "currency": null,
+      "snippet": "Ooty Hill Retreat 10% off Valid till 10 Dec 2026",
       "source_url": "http://localhost:8000/v2/offers.html",
-      "timestamp": "2026-11-17T11:53:44",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:09",
+      "data": {
+        "valid_till": "2026-12-10"
+      },
+      "extracted_at": "2026-11-19T11:54:09.807528"
     }
   ],
   "changes": [
     {
-      "name": "Diwali Flash Sale",
+      "id": 1,
+      "run_id": 2,
+      "entity": "Diwali Flash Sale",
       "kind": "new",
       "detail": "New offer: Up to 30% off",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:09.816715"
     },
     {
-      "name": "Goa Year-End Escape",
+      "id": 2,
+      "run_id": 2,
+      "entity": "Goa Year-End Escape",
       "kind": "changed",
       "detail": "discount Up to 15% off -> Up to 25% off",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:09.816718"
     },
     {
-      "name": "Kerala Backwater Special",
+      "id": 3,
+      "run_id": 2,
+      "entity": "Kerala Backwater Special",
       "kind": "changed",
       "detail": "validity 2026-11-30 -> 2026-12-15",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:09.816723"
     },
     {
-      "name": "Ooty Hill Retreat",
+      "id": 4,
+      "run_id": 2,
+      "entity": "Ooty Hill Retreat",
       "kind": "missing_data",
       "detail": "Discount was 'Special price, see details', now '10% off'",
-      "confidence": 0.4
+      "confidence": 0.4,
+      "created_at": "2026-11-19T11:54:09.816729"
     },
     {
-      "name": "Manali Snow Trip",
-      "kind": "removed",
-      "detail": "Offer removed (was Flat Rs 2,000 off)",
-      "confidence": 0.95
-    },
-    {
-      "name": "Andaman Beach Break",
+      "id": 5,
+      "run_id": 2,
+      "entity": "Andaman Beach Break",
       "kind": "removed",
       "detail": "Offer removed (was 20% off)",
-      "confidence": 0.95
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:09.816730"
+    },
+    {
+      "id": 6,
+      "run_id": 2,
+      "entity": "Manali Snow Trip",
+      "kind": "removed",
+      "detail": "Offer removed (was Flat Rs 2,000 off)",
+      "confidence": 0.95,
+      "created_at": "2026-11-19T11:54:09.816731"
     }
-  ],
-  "report": "Competitor offer report: SkyNest Holidays\nOwner: Growth / Marketing\nResult: 5 business-relevant change(s), 1 need human confirmation, 0 unchanged.\n\nWhat changed:\n- [NEW] Diwali Flash Sale: New offer: Up to 30% off (confidence 0.95)\n- [CHANGED] Goa Year-End Escape: discount Up to 15% off -> Up to 25% off (confidence 0.95)\n- [CHANGED] Kerala Backwater Special: validity 2026-11-30 -> 2026-12-15 (confidence 0.95)\n- [REMOVED] Manali Snow Trip: Offer removed (was Flat Rs 2,000 off) (confidence 0.95)\n- [REMOVED] Andaman Beach Break: Offer removed (was 20% off) (confidence 0.95)\n\nNeeds human confirmation before any action:\n- Ooty Hill Retreat: Discount was 'Special price, see details', now '10% off' (confidence 0.4)\n\nWhy it matters: competitor discounts, deadlines, and new or removed offers can affect our own campaign pricing and timing."
+  ]
 }

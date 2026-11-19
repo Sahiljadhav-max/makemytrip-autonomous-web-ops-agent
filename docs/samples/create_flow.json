@@ -1,0 +1,104 @@
+{
+  "task": {
+    "id": 1,
+    "name": "offers v1",
+    "objective": "Monitor offers",
+    "target_domains": [
+      "localhost"
+    ],
+    "frequency": "one_time",
+    "expected_fields": [],
+    "status": "task_intake",
+    "created_at": "2026-11-19T11:54:07.182826"
+  },
+  "plan": {
+    "id": 1,
+    "task_id": 1,
+    "steps": [
+      {
+        "action": "open_page",
+        "workflow": "offers",
+        "url": "http://localhost:8000/v1/offers.html"
+      }
+    ],
+    "extraction_schema": {},
+    "requires_approval": false,
+    "approved": true,
+    "created_at": "2026-11-19T11:54:07.196211"
+  },
+  "run_created": {
+    "id": 1,
+    "task_id": 1,
+    "plan_id": 1,
+    "state": "running",
+    "failure_reason": "",
+    "step_log": [
+      {
+        "time": "2026-11-19T11:54:07.208629",
+        "state": "running",
+        "message": "Run started"
+      }
+    ],
+    "started_at": "2026-11-19T11:54:07.209779",
+    "updated_at": "2026-11-19T11:54:07.209782",
+    "summary": ""
+  },
+  "execute_response": {
+    "id": 1,
+    "task_id": 1,
+    "plan_id": 1,
+    "state": "running",
+    "failure_reason": "",
+    "step_log": [
+      {
+        "time": "2026-11-19T11:54:07.208629",
+        "state": "running",
+        "message": "Run started"
+      },
+      {
+        "time": "2026-11-19T11:54:07.221174",
+        "state": "running",
+        "message": "Engine started"
+      }
+    ],
+    "started_at": "2026-11-19T11:54:07.209779",
+    "updated_at": "2026-11-19T11:54:07.209782",
+    "summary": ""
+  },
+  "feedback_response": {
+    "id": 1,
+    "run_id": 4,
+    "comparison_id": 7,
+    "reviewer": "reviewer name",
+    "decision": "accepted",
+    "note": "optional note",
+    "created_at": "2026-11-19T11:54:17.563724"
+  },
+  "runs_list_first_item": {
+    "id": 9,
+    "task_id": 9,
+    "plan_id": 9,
+    "state": "failed",
+    "failure_reason": "The plan has no step with a 'workflow' and a 'url'",
+    "step_log": [
+      {
+        "time": "2026-11-19T11:54:16.546711",
+        "state": "running",
+        "message": "Run started"
+      },
+      {
+        "time": "2026-11-19T11:54:16.551615",
+        "state": "running",
+        "message": "Engine started"
+      },
+      {
+        "time": "2026-11-19T11:54:16.554853",
+        "state": "failed",
+        "message": "The plan has no step with a 'workflow' and a 'url'"
+      }
+    ],
+    "started_at": "2026-11-19T11:54:16.547130",
+    "updated_at": "2026-11-19T11:54:16.554840",
+    "summary": ""
+  }
+}

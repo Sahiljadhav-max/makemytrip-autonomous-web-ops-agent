@@ -1,111 +1,207 @@
 {
-  "run_id": 21,
-  "workflow": "hotels",
-  "url": "http://localhost:8000/v1/hotels.html",
-  "state": "completed",
+  "run": {
+    "id": 3,
+    "task_id": 3,
+    "plan_id": 3,
+    "state": "completed",
+    "failure_reason": "",
+    "step_log": [
+      {
+        "time": "2026-11-19T11:54:10.140221",
+        "state": "running",
+        "message": "Run started"
+      },
+      {
+        "time": "2026-11-19T11:54:10.145286",
+        "state": "running",
+        "message": "Engine started"
+      },
+      {
+        "time": "2026-11-19T11:54:11.172157",
+        "state": "extracting",
+        "message": "Engine read 7 records from http://localhost:8000/v1/hotels.html"
+      },
+      {
+        "time": "2026-11-19T11:54:11.176388",
+        "state": "extracting",
+        "message": "Extracted 7 records (1 need review)"
+      },
+      {
+        "time": "2026-11-19T11:54:11.182927",
+        "state": "completed",
+        "message": "Baseline saved, nothing to compare yet"
+      }
+    ],
+    "started_at": "2026-11-19T11:54:10.140699",
+    "updated_at": "2026-11-19T11:54:11.182913",
+    "summary": "Baseline saved. Run this workflow again to see changes."
+  },
   "baseline": true,
+  "report": "Baseline saved. Run this workflow again to see changes.",
   "records": [
     {
-      "key": "seaside resort goa|deluxe room",
-      "name": "Seaside Resort Goa",
-      "city": "Goa",
-      "room": "Deluxe Room",
-      "price_text": "Rs 6,500 per night",
-      "price": 6500.0,
+      "id": 10,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Seaside Resort Goa (Deluxe Room)",
+      "observed_value": "Rs 6,500 per night",
+      "value_type": "price",
+      "numeric_value": 6500.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Seaside Resort Goa Goa Deluxe Room Rs 6,500 per night Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Goa",
+        "room": "Deluxe Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176898"
     },
     {
-      "key": "seaside resort goa|suite",
-      "name": "Seaside Resort Goa",
-      "city": "Goa",
-      "room": "Suite",
-      "price_text": "Rs 11,000 per night",
-      "price": 11000.0,
+      "id": 11,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Seaside Resort Goa (Suite)",
+      "observed_value": "Rs 11,000 per night",
+      "value_type": "price",
+      "numeric_value": 11000.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Seaside Resort Goa Goa Suite Rs 11,000 per night Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Goa",
+        "room": "Suite",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176900"
     },
     {
-      "key": "palm grove kerala|standard room",
-      "name": "Palm Grove Kerala",
-      "city": "Kochi",
-      "room": "Standard Room",
-      "price_text": "Rs 4,200 per night",
-      "price": 4200.0,
+      "id": 12,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Palm Grove Kerala (Standard Room)",
+      "observed_value": "Rs 4,200 per night",
+      "value_type": "price",
+      "numeric_value": 4200.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Palm Grove Kerala Kochi Standard Room Rs 4,200 per night Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Kochi",
+        "room": "Standard Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176901"
     },
     {
-      "key": "heritage haveli jaipur|deluxe room",
-      "name": "Heritage Haveli Jaipur",
-      "city": "Jaipur",
-      "room": "Deluxe Room",
-      "price_text": "Rs 7,800 per night",
-      "price": 7800.0,
+      "id": 13,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Heritage Haveli Jaipur (Deluxe Room)",
+      "observed_value": "Rs 7,800 per night",
+      "value_type": "price",
+      "numeric_value": 7800.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Heritage Haveli Jaipur Jaipur Deluxe Room Rs 7,800 per night Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Jaipur",
+        "room": "Deluxe Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176902"
     },
     {
-      "key": "snow peak lodge manali|standard room",
-      "name": "Snow Peak Lodge Manali",
-      "city": "Manali",
-      "room": "Standard Room",
-      "price_text": "Rs 3,500 per night",
-      "price": 3500.0,
+      "id": 14,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Snow Peak Lodge Manali (Standard Room)",
+      "observed_value": "Rs 3,500 per night",
+      "value_type": "price",
+      "numeric_value": 3500.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Snow Peak Lodge Manali Manali Standard Room Rs 3,500 per night Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Manali",
+        "room": "Standard Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176903"
     },
     {
-      "key": "lakeview ooty|cottage",
-      "name": "Lakeview Ooty",
-      "city": "Ooty",
-      "room": "Cottage",
-      "price_text": "Price on request",
-      "price": null,
+      "id": 15,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "Lakeview Ooty (Cottage)",
+      "observed_value": "Price on request",
+      "value_type": "price",
+      "numeric_value": null,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "Lakeview Ooty Ooty Cottage Price on request Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.4,
-      "notes": [
+      "needs_review": true,
+      "validation_notes": [
         "price not stated as a number"
-      ]
+      ],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Ooty",
+        "room": "Cottage",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176904"
     },
     {
-      "key": "city central mumbai|standard room",
-      "name": "City Central Mumbai",
-      "city": "Mumbai",
-      "room": "Standard Room",
-      "price_text": "Rs 5,000 per night",
-      "price": 5000.0,
+      "id": 16,
+      "run_id": 3,
+      "snapshot_id": null,
+      "workflow": "hotels",
+      "entity": "City Central Mumbai (Standard Room)",
+      "observed_value": "Rs 5,000 per night",
+      "value_type": "price",
+      "numeric_value": 5000.0,
       "currency": "INR",
-      "availability": "available",
+      "snippet": "City Central Mumbai Mumbai Standard Room Rs 5,000 per night Available",
       "source_url": "http://localhost:8000/v1/hotels.html",
-      "timestamp": "2026-11-17T11:53:45",
       "confidence": 0.95,
-      "notes": []
+      "needs_review": false,
+      "validation_notes": [],
+      "observed_at": "2026-11-19T11:54:11",
+      "data": {
+        "city": "Mumbai",
+        "room": "Standard Room",
+        "availability": "available"
+      },
+      "extracted_at": "2026-11-19T11:54:11.176905"
     }
   ],
-  "changes": [],
-  "report": null
+  "changes": []
 }

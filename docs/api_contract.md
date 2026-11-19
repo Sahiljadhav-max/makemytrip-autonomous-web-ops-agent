@@ -1,154 +1,167 @@
-# API and data contract (for frontend and backend)
+# API contract (frontend and backend)
 
-This document describes **what the workflow engine returns** and **how the screens should show it**.
-The sample files in `docs/samples/` are REAL engine output (generated from the mock site), so the frontend
-can build against them today and switch to the API later.
+Everything here describes what the **running backend actually returns**. The files in `docs/samples/` are real
+API responses (a real browser, the mock site, the real database), so build the screens against them first and switch to
+the live API later by changing one setting (the API address).
 
-> **Status key.** *Exists* = already in `backend/`. *Proposed* = not built yet, to be agreed with the backend owner.
+> This replaces the earlier version of this file. The records are now in the TEAM CONTRACT shape (section 5),
+> and failures arrive as a failed run, not as a separate error object (section 7).
 
-## 1. How the parts connect
+## 1. The flow, call by call
 
-```
-Frontend  <--HTTP-->  Backend (FastAPI + database)  --calls-->  Engine: agents.run.run_workflow(workflow, url, run_id)
-```
+| # | Call | Body (example) | You get |
+|---|---|---|---|
+| 1 | `POST /api/tasks` | `{"name": "Competitor offers", "objective": "Track SkyNest offers", "target_domains": ["localhost"]}` | the task, with `id` |
+| 2 | `POST /api/plans` | `{"task_id": 1, "steps": [{"action": "open_page", "workflow": "offers", "url": "http://localhost:8000/v2/offers.html"}]}` | the plan, with `id`. `approved` is `true` unless you sent `"requires_approval": true` |
+| 2b | `POST /api/plans/{id}/approve` | none | only needed when the plan asked for approval (the Plan Review screen) |
+| 3 | `POST /api/runs` | `{"plan_id": 1}` | the run, `state: "running"` |
+| 4 | `POST /api/runs/{id}/execute` | none | `202` at once. The engine now works in the background (about 2 to 5 seconds). |
+| 5 | `GET /api/runs/{id}` | none | poll every 2 seconds until `state` is `completed`, `pending_review` or `failed` |
+| 6 | `GET /api/runs/{id}/result` | none | records, changes and report in one object (section 4) |
+| 7 | `POST /api/feedback` | `{"run_id": 2, "comparison_id": 5, "reviewer": "Sahil", "decision": "accepted", "note": ""}` | `201` |
 
-The engine opens the page, extracts records, compares them with the previous run, and returns ONE result object
-(section 4). The backend stores it; the frontend displays it. The frontend never talks to the engine directly.
+Other endpoints: `GET /api/tasks`, `GET /api/plans/{id}`, `GET /api/runs` (all runs, newest first, for run history),
+`POST /api/runs/{id}/state` (internal). **Rerun** = repeat steps 3 and 4 with the same `plan_id`.
 
-## 2. Endpoints
+The plan decides what runs: it needs ONE step with a `workflow` (`offers`, `hotels` or `campaigns`) and a `url`.
+Only approved addresses work (`localhost` for the mock site). Anything else fails with `policy_restriction`.
 
-**Exists** (see `/docs` on the running backend for exact request bodies):
+The exact request fields are always visible at `/docs` on the running backend.
 
-| Method and path | Purpose |
-|---|---|
-| `GET /health` | Health check |
-| `POST /api/tasks`, `GET /api/tasks` | Create / list tasks |
-| `POST /api/plans`, `GET /api/plans/{id}` | Create / read a plan |
-| `POST /api/plans/{id}/approve` | Approve a plan |
-| `POST /api/runs` | Start a run (needs an approved plan) |
-| `GET /api/runs/{id}` | Run state. Fields: `id, task_id, plan_id, state, failure_reason, step_log[{time,state,message}], started_at, updated_at` |
-| `POST /api/runs/{id}/state` | Change a run's state |
+## 2. Run states
 
-**Proposed** (needed for the screens):
-
-| Method and path | Purpose |
-|---|---|
-| `GET /api/workflows` | `["campaigns","hotels","offers"]` (from `available_workflows()`), for the intake dropdown |
-| `GET /api/runs/{id}/result` | The result object from section 4 (records, changes, report) |
-| `POST /api/feedback` | Reviewer decision on one change: `{run_id, change_name, decision: "accept"\|"reject"\|"correct", note}` |
-| `GET /api/runs/{id}/evidence` | Screenshot (PNG) the engine saved for this run |
-| `GET /api/stats` | Numbers for the dashboard (section 7) |
-
-Frontend tip: keep the backend address in one setting (for example `API_BASE_URL`), never in the code.
-Poll `GET /api/runs/{id}` every 2-3 seconds until `state` is `completed`, `pending_review` or `failed`.
-
-## 3. Run states
-
-| State | Meaning | Show as |
+| `state` | Meaning | Show as |
 |---|---|---|
-| `created` | Engine log only (backend runs start at `running`) | not shown |
-| `running` | Opening the page | In progress |
-| `extracting` | Reading the records | In progress |
-| `comparing` | Comparing with the previous run | In progress |
+| `running` | Created, or the engine is working | In progress |
+| `extracting`, `comparing` | Short steps inside the engine | In progress |
 | `completed` | Finished, nothing needs a human | Done |
-| `pending_review` | Finished, but some items need a human to confirm | Needs review |
-| `failed` | Stopped. See `error_type` and `detail` | Failed |
+| `pending_review` | Finished, but at least one item needs a human | Needs review |
+| `failed` | Stopped. See `failure_reason` | Failed |
 
-## 4. The result object (what one finished run returns)
+`step_log` is a list of `{time, state, message}`. Show it on the Run Monitor screen. The state only moves after the
+engine finishes, so expect "In progress" for a few seconds, then a quick jump to the end.
+
+## 3. The run object
 
 ```json
-{
-  "run_id": 12,
-  "workflow": "offers",
-  "url": "http://localhost:8000/v2/offers.html",
-  "state": "pending_review",
+{ "id": 2, "task_id": 1, "plan_id": 2, "state": "pending_review", "failure_reason": "",
+  "step_log": [ {"time": "2026-11-19T07:04:16.789311", "state": "running", "message": "Engine started"} ],
+  "started_at": "...", "updated_at": "...", "summary": "Competitor offer report: SkyNest Holidays\n..." }
+```
+
+`summary` holds the text report once the run has finished.
+
+## 4. The result object: `GET /api/runs/{id}/result`
+
+```json
+{ "run": { ...the run object... },
   "baseline": false,
+  "report": "Competitor offer report: ...",
   "records": [ ... ],
-  "changes": [ ... ],
-  "report": "Competitor offer report: SkyNest Holidays\n..."
-}
+  "changes": [ ... ] }
 ```
 
-| Field | Notes |
-|---|---|
-| `baseline` | `true` on the FIRST run of a workflow. Then `changes` is `[]` and `report` is `null`: show "Baseline saved, run again to see changes". |
-| `records` | What the page showed now. Fields differ per workflow (section 5). |
-| `changes` | One row per item compared with the previous run (section 6). |
-| `report` | Plain text with line breaks. Show it as preformatted text. |
+- `baseline: true` means this was the **first run of that workflow**. There is nothing to compare, so `changes` is `[]`.
+  Show "Baseline saved. Run it again to see changes."
+- The engine remembers the previous run **per workflow**, not per task. A second task on the same workflow is
+  compared with the last run of that workflow.
+- `report` is plain text with line breaks. Show it as preformatted text.
 
-`null` means "unknown / not stated". Dates are ISO strings (`2026-12-31`). Timestamps are local time, no timezone.
-
-## 5. Record fields per workflow
-
-Every record also has `source_url`, `timestamp`, `confidence` (0 to 1) and `notes` (list of reasons for doubt).
-Fields ending in `_norm` are internal. Do not display them.
-
-| Workflow | Fields to display |
-|---|---|
-| **offers** | `name`, `discount_text` (also `discount_type` percent/flat and `discount_value`), `valid_till` |
-| **hotels** | `name`, `room`, `city`, `price` (number) with `price_text`, `currency`, `availability` (`available`, `sold_out`, `unknown`) |
-| **campaigns** | `headline`, `offer_text`, `cta` (button text), `placement`, `discount_value`, `valid_text` / `valid_till` |
-
-**Confidence:** below **0.7** means the engine is unsure. Show a "Needs review" badge and the `notes`. Show the number with 2 decimals.
-
-## 6. Change rows
+## 5. Records
 
 ```json
-{ "name": "Goa Year-End Escape", "kind": "changed",
-  "detail": "discount Up to 15% off -> Up to 25% off", "confidence": 0.95 }
+{ "id": 7, "run_id": 2, "workflow": "offers", "entity": "Goa Year-End Escape",
+  "observed_value": "Up to 25% off", "value_type": "percent", "numeric_value": 25.0, "currency": null,
+  "snippet": "Goa Year-End Escape Up to 25% off Valid till 31 Dec 2026",
+  "source_url": "http://localhost:8000/v2/offers.html", "confidence": 0.95, "needs_review": false,
+  "validation_notes": [], "observed_at": "2026-11-19T07:04:18", "data": { "valid_till": "2026-12-31" } }
 ```
 
-`name` and `detail` are ready to display as written.
+| Field | Meaning |
+|---|---|
+| `entity` | What the row is about. Show it as the row title. |
+| `observed_value` | The text as seen on the page |
+| `value_type` | `percent`, `flat`, `price` or `text` |
+| `numeric_value`, `currency` | The cleaned number (or `null` if the page had none), and `INR` when it is money |
+| `snippet` | The visible text of the card. Show it as the evidence line. |
+| `confidence`, `needs_review` | `needs_review` is `true` when confidence is under **0.7**. Show a "Needs review" badge. |
+| `validation_notes` | Reasons for doubt, as a list of text |
+| `data` | Extra fields that differ per workflow (below) |
+
+| Workflow | `entity` | `observed_value` | `data` |
+|---|---|---|---|
+| offers | offer name | the discount text | `valid_till` |
+| hotels | `Hotel (Room)` | the price text | `city`, `room`, `availability` (`available`, `sold_out`, `unknown`) |
+| campaigns | headline | the offer text | `slug`, `headline`, `cta` (button text), `placement`, `valid_till` |
+
+`null` means "unknown". Dates are ISO text (`2026-12-31`). Times have no timezone.
+
+## 6. Changes
+
+```json
+{ "id": 1, "run_id": 2, "entity": "Diwali Flash Sale", "kind": "new",
+  "detail": "New offer: Up to 30% off", "confidence": 0.95, "created_at": "..." }
+```
+
+`entity` and `detail` are ready to display as written. **`id` is the `comparison_id` for feedback.**
 
 | `kind` | Meaning | Suggested label | Group |
 |---|---|---|---|
 | `new` | Appeared since last run | New | What changed |
-| `changed` | Value changed | Changed | What changed |
+| `changed` | A value changed | Changed | What changed |
 | `removed` | Disappeared | Removed | What changed |
-| `missing_data` | Old or new value was unknown, so it cannot be judged | Needs confirmation | Needs a human |
+| `missing_data` | The old or new value was unknown, so it cannot be judged | Needs confirmation | Needs a human |
 | `noise` | Hotels: price moved less than 5% | Small move (ignored) | Ignored |
-| `formatting` | Campaigns: only capital letters or spacing differ | Formatting only (ignored) | Ignored |
+| `formatting` | Campaigns: only capitals or spacing differ | Formatting only (ignored) | Ignored |
 | `unchanged` | Same as before | No change | Ignored |
 
-Grouping rule (same as the report): a row goes to **Needs a human** if `kind` is `missing_data` OR `confidence < 0.7`.
-Otherwise `new`, `changed`, `removed` go to **What changed**. The rest are **Ignored**; show them collapsed, with a count.
+**Grouping rule** (same as the report): a change goes to **Needs a human** if `kind` is `missing_data` OR
+`confidence < 0.7`. Otherwise `new`, `changed` and `removed` go to **What changed**. Everything else is **Ignored**:
+show it collapsed, with a count.
+
+Feedback `decision` is `accepted`, `rejected` or `corrected`. `comparison_id` and `note` are optional.
 
 ## 7. Failed runs
 
-A failed run returns `state: "failed"`, an `error_type` and a `detail` (see `docs/samples/failures.json`).
+A failure is a run with `state: "failed"`. Its `failure_reason` is `error_type: detail`.
+There is no result to show, so show the reason and a **Run again** button.
 
-| `error_type` | Suggested message |
+| Text before the first colon | Suggested message |
 |---|---|
-| `policy_restriction` | "This site is not on the approved list, so it was not opened." |
+| `policy_restriction` | "This address is not on the approved list, so it was not opened." |
 | `source_unavailable` | "The page could not be opened (down, not found, or timed out)." |
 | `layout_changed` | "The page opened but no data could be read. Its layout probably changed." |
-| `unknown_workflow` | "That workflow does not exist." |
-| `unexpected_error` | "Something went wrong. See the details." |
+| `unexpected_error` | "Something went wrong inside the engine." |
+| (no prefix) | "The plan has no step with a workflow and a URL." Show the text as it is. |
 
-Always show `detail` underneath, and offer a "Run again" button.
+Always show the full `failure_reason` underneath. Examples: `docs/samples/failed_runs.json`.
 
 ## 8. What each screen needs
 
-| Screen | Data |
+| Screen | Uses |
 |---|---|
-| 1. Task Intake | `GET /api/workflows`, then a URL and frequency. Create the task. |
-| 2. Plan Review | The plan (steps, source domain, risks) with Approve / Reject. |
-| 3. Run Monitor | `state` and `step_log` from `GET /api/runs/{id}`, polled. Show `failure_reason` if failed. |
-| 4. Extracted Data Review | `records` (section 5), confidence badges, `notes`, the screenshot. |
-| 5. Insight Summary | `changes` by group (section 6) and the `report` text, with accept / reject buttons. |
-| 6. Operations Dashboard | See below. |
+| 1. Task Intake | `POST /api/tasks` |
+| 2. Plan Review | `POST /api/plans` (with `"requires_approval": true`), show the `steps`, then `POST /api/plans/{id}/approve` |
+| 3. Run Monitor | steps 3 to 5 above. Show `state`, `step_log`, `failure_reason`. |
+| 4. Extracted Data Review | `records` (section 5), with confidence badges and `validation_notes` |
+| 5. Insight Summary | `changes` in three groups (section 6), `report`, and accept / reject buttons (`POST /api/feedback`) |
+| 6. Operations Dashboard | `GET /api/runs`: count by `state`, and failure reasons by the text before the colon |
+| Run history | `GET /api/runs`, with a Rerun button |
 
-**Dashboard numbers** (from the database, not from the engine): runs completed vs failed, failure reasons counted by
-`error_type`, share of records under 0.7 confidence, and reviewer accept vs reject counts.
-Note: "extraction accuracy" cannot be measured without correct answers, so do not show it.
+**Not available yet:** there is no screenshot endpoint, and no `GET /api/feedback`, so the dashboard cannot
+show accept / reject counts until one is added.
 
 ## 9. Sample files (`docs/samples/`)
 
 | File | Contents |
 |---|---|
-| `offers_baseline.json`, `hotels_baseline.json`, `campaigns_baseline.json` | First run: `baseline: true`, records only |
-| `offers_comparison.json`, `hotels_comparison.json`, `campaigns_comparison.json` | Second run: records, changes and report, state `pending_review` |
-| `failures.json` | One example of each failure type |
+| `offers_baseline.json`, `hotels_baseline.json`, `campaigns_baseline.json` | `/result` of a first run: `baseline: true`, records only |
+| `offers_comparison.json`, `hotels_comparison.json`, `campaigns_comparison.json` | `/result` of a second run: records, changes, report, state `pending_review` |
+| `failed_runs.json` | One failed run for each kind of failure |
+| `create_flow.json` | The task, plan, run and execute responses, one feedback response, and one item of the run list |
 
-The comparison samples contain every `kind` in section 6 between them, so they cover all the cases the screens must handle.
-Regenerate them after editing the mock pages (see `docs/engine_quickstart.md` to run the engine).
+Between them the comparison files contain every `kind` in section 6.
+
+**Connecting the backend.** The backend's CORS setting (`CORS_ORIGINS` in its environment) must list the address the
+frontend is served from. A browser-based frontend (for example Next.js) needs this. A server-side one (for example
+Streamlit) does not.
