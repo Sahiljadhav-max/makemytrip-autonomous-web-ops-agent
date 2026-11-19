@@ -19,3 +19,4 @@
 | 2026-11-18 | Sandhya Shree G M | Added POST /api/feedback: saves reviewer decisions (accepted, rejected, corrected) with an optional comparison id and note |
 | 2026-11-18 | S Durga Bhavani | Added data/sample_task_templates.json, data/sample_extraction_schema.json, data/sample_watchlists.csv and docs/data_sources_note.md |
 | 2026-11-19 | Sahil Jadhav | Added extraction_contract.md |
+| 2026-11-19 | Sandhya Shree G M | Added workflow to run output, summary stored with any final state, GET /api/runs/{id}/result |
