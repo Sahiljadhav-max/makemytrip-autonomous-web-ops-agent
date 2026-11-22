@@ -23,4 +23,5 @@
 | 2026-11-19 | Sahil Jadhav | Update contract and samples to match the real API |
 | 2026-11-19 | Sandhya Shree G M | Added workflow to run output, summary stored with any final state, GET /api/runs/{id}/result |
 | 2026-11-19 | Sandhya Shree G M | Added GET /api/stats: runs per state, runs per failure reason, share of records needing review, feedback count per decision |
+| 2026-11-19 | Kareena | Built the Streamlit frontend interfaces for task intake, plan review, run monitoring, human review, and the operations dashboard |
 | 2026-11-19 | Sahil Jadhav | Integrated and tested the end-to-end workflow: task intake, plan review and approval, browser run execution, extraction and snapshot comparison, human review, operations dashboard, and frontend-backend API integration |
