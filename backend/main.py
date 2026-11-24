@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from database.db import Base, engine
 from database import models  # noqa: F401  (loads the tables so Base knows about them)
+from database import ai_models  # noqa: F401
 from api.tasks import router as tasks_router
 from api.plans import router as plans_router
 from api.runs import router as runs_router
