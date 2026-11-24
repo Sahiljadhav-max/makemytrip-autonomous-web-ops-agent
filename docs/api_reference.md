@@ -57,7 +57,7 @@ Example:
 
 Responses:
 
-- `200` The saved plan (objective summary, steps, extraction schema, approval flag, risk warnings).
+- `201` The saved plan: `plan_id`, `task_id`, `objective_summary`, `steps` (each with `workflow` and `url`), `extraction_schema`, `requires_approval`, `approved`, `risk_warnings`. If the objective is outside the allowed domains, the AI returns a blocked placeholder plan with `requires_approval: true` and the reasons in `risk_warnings`.
 - `422` A required field is missing (the response names the field).
 - `502` The AI call failed. Body:
 
