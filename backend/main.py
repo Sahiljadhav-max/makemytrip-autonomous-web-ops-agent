@@ -16,6 +16,7 @@ from api.feedback import router as feedback_router
 from api.engine import router as engine_router  
 from api.result import router as result_router
 from api.stats import router as stats_router
+from api.ai_plan import router as ai_plan_router
 
 # Create the tables in the database if they don't exist yet
 Base.metadata.create_all(bind=engine)
@@ -48,6 +49,7 @@ app.include_router(feedback_router)
 app.include_router(engine_router) 
 app.include_router(result_router)
 app.include_router(stats_router)
+app.include_router(ai_plan_router)
 
 
 
