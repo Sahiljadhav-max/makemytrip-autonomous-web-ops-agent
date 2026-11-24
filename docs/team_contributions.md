@@ -27,3 +27,4 @@
 | 2026-11-19 | Sahil Jadhav | Integrated and tested the end-to-end workflow: task intake, plan review and approval, browser run execution, extraction and snapshot comparison, human review, operations dashboard, and frontend-backend API integration |
 
 | 2026-11-24 | Yash | Implemented DeepSeek AI layer (structured planning, reasoning loop, and completion summary with Pydantic validation and unit tests) |
+| 2026-11-24 | Sandhya Shree G M | Added the llm_calls table that logs every model call (stage, status, error, duration), a helper that calls any AI function and logs it, and POST /api/ai/plan which saves the AI plan and returns a clean 502 with the error type when the AI fails |
