@@ -1,5 +1,24 @@
 import os
 
+from pathlib import Path
+
+
+def _load_backend_env():
+    """Loads backend/.env into the environment (so DEEPSEEK_API_KEY is found).
+    Values already set in the system environment are NOT overwritten."""
+    env_file = Path(__file__).resolve().parent / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = line.split("=", 1)
+        os.environ.setdefault(name.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_backend_env()  # must run BEFORE the imports below
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,6 +36,7 @@ from api.engine import router as engine_router
 from api.result import router as result_router
 from api.stats import router as stats_router
 from api.ai_plan import router as ai_plan_router
+from api.ai_result import router as ai_result_router
 
 # Create the tables in the database if they don't exist yet
 Base.metadata.create_all(bind=engine)
@@ -50,7 +70,7 @@ app.include_router(engine_router)
 app.include_router(result_router)
 app.include_router(stats_router)
 app.include_router(ai_plan_router)
-
+app.include_router(ai_result_router)
 
 
 @app.get("/health")

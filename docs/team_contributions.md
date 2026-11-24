@@ -28,3 +28,4 @@
 
 | 2026-11-24 | Yash | Implemented DeepSeek AI layer (structured planning, reasoning loop, and completion summary with Pydantic validation and unit tests) |
 | 2026-11-24 | Sandhya Shree G M | Added the llm_calls table that logs every model call (stage, status, error, duration), a helper that calls any AI function and logs it, and POST /api/ai/plan which saves the AI plan and returns a clean 502 with the error type when the AI fails |
+| 2026-11-24 | Sandhya Shree G M | Added the llm_calls table and a helper that logs every AI call (stage, status, error, duration); POST /api/ai/plan with clean 502 errors; connected AI reasoning and completion into the run flow (new "reasoning" state, pending_review on AI failure); added the ai_run_results table and GET /api/runs/{id}/ai for the frontend; backend now loads the API key from backend/.env |

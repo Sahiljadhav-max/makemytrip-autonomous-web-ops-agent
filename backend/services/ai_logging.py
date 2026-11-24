@@ -18,16 +18,19 @@ def call_and_log(db: Session, stage: str, fn, run_id: int | None = None, **kwarg
     duration_ms = int((time.perf_counter() - start) * 1000)
 
     ok = bool(result.get("ok"))
-    db.add(LlmCall(
-        run_id=run_id,
-        stage=stage,
-        model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
-        status="success" if ok else "failed",
-        error_type="" if ok else str(result.get("error_type", "")),
-        error_detail="" if ok else str(result.get("detail", ""))[:2000],
-        prompt=json.dumps(kwargs, default=str)[:4000],
-        response=json.dumps(result, default=str)[:4000] if ok else "",
-        duration_ms=duration_ms,
-    ))
-    db.commit()
+    try:
+        db.add(LlmCall(
+            run_id=run_id,
+            stage=stage,
+            model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+            status="success" if ok else "failed",
+            error_type="" if ok else str(result.get("error_type", "")),
+            error_detail="" if ok else str(result.get("detail", ""))[:2000],
+            prompt=json.dumps(kwargs, default=str)[:4000],
+            response=json.dumps(result, default=str)[:4000] if ok else "",
+            duration_ms=duration_ms,
+        ))
+        db.commit()
+    except Exception:
+        db.rollback()  # a logging problem must never break the run
     return result

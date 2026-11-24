@@ -2,9 +2,10 @@
 
 Flow:  POST /api/runs  (creates the run)  ->  POST /api/runs/{id}/execute  (this file does the work)
 
-The engine (agents/) does the browsing, extraction and comparison. This file only moves the
-engine's output into the tables, one state at a time. It calls the SAME functions the API
-endpoints use, so every rule (allowed state moves, step log, run_logs) still applies.
+The engine (agents/) does the browsing, extraction and comparison. The AI layer (Yash's code)
+then reasons about the changes and writes the final summary. This file moves everything into
+the tables, one state at a time. It calls the SAME functions the API endpoints use, so every
+rule (allowed state moves, step log, run_logs) still applies.
 """
 import json
 import sys
@@ -17,10 +18,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
+from agents.llm.reasoning_completion import (  # noqa: E402
+    evaluate_reasoning,
+    generate_completion_summary,
+)
 from agents.run import run_workflow  # noqa: E402  (needs the path line above)
+from services.ai_logging import call_and_log  # noqa: E402
 from api.compare import CompareRequest, save_changes  # noqa: E402
 from api.extract import ExtractRequest, extract  # noqa: E402
 from api.runs import update_state  # noqa: E402
+from database.ai_models import AiRunResult  # noqa: E402
 from database.db import SessionLocal  # noqa: E402
 from database.models import Plan, Run  # noqa: E402
 from schemas import RunStateUpdate  # noqa: E402
@@ -44,6 +51,25 @@ def _fail(db, run_id, reason):
         _move(db, run_id, "failed", reason)
     except HTTPException:
         pass  # the run had already finished, so there is nothing left to mark
+
+
+def _ai_error(out):
+    return f"{out.get('error_type', 'ai_error')}: {out.get('detail', '')}"
+
+
+def _save_ai_result(db, run_id, reasoning, completion, report_text, final_status):
+    """Stores what the AI decided. A problem here must never break the run."""
+    try:
+        db.add(AiRunResult(
+            run_id=run_id,
+            reasoning=json.dumps(reasoning, default=str),
+            completion=json.dumps(completion, default=str),
+            report_text=report_text,
+            final_status=final_status,
+        ))
+        db.commit()
+    except Exception:
+        db.rollback()
 
 
 def execute_run(run_id: int):
@@ -72,7 +98,41 @@ def execute_run(run_id: int):
 
         _move(db, run_id, "comparing", f"Comparing with the previous run ({len(result['changes'])} items)")
         save_changes(CompareRequest(**result["change_batch"]), db)
-        _move(db, run_id, result["state"], "Comparison finished", summary=result["report"])
+
+        # ---------- AI reasoning ----------
+        _move(db, run_id, "reasoning", "AI is evaluating the detected changes")
+        reasoning_out = call_and_log(
+            db, "reasoning", evaluate_reasoning, run_id=run_id,
+            workflow=workflow, url=url,
+            current_records=result["records"],
+            previous_records=result.get("previous_records", []),
+            detected_changes=result["changes"],
+        )
+        if not reasoning_out.get("ok"):
+            # Browsing and comparison worked, so keep the engine's own report and ask a human to review
+            _move(db, run_id, "pending_review",
+                  f"AI reasoning failed: {_ai_error(reasoning_out)}", summary=result["report"])
+            return
+
+        # ---------- AI completion summary ----------
+        completion_out = call_and_log(
+            db, "completion", generate_completion_summary, run_id=run_id,
+            workflow=workflow, url=url,
+            reasoning_data=reasoning_out["reasoning"],
+            detected_changes=result["changes"],
+        )
+        if not completion_out.get("ok"):
+            # keep the reasoning we already have, so it is not lost
+            _save_ai_result(db, run_id, reasoning_out["reasoning"], {}, result["report"], "pending_review")
+            _move(db, run_id, "pending_review",
+                  f"AI completion failed: {_ai_error(completion_out)}", summary=result["report"])
+            return
+
+        # completion_out["status"] is "completed" or "pending_review"
+        _save_ai_result(db, run_id, reasoning_out["reasoning"], completion_out["completion"],
+                        completion_out["report_text"], completion_out["status"])
+        _move(db, run_id, completion_out["status"], "AI summary ready",
+              summary=completion_out["report_text"])
 
     except Exception as e:  # anything unexpected becomes a visible failure, never a silent one
         db.rollback()
