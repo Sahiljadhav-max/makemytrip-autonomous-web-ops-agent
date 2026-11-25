@@ -1,5 +1,7 @@
 """Shared test helpers. Tests run OFFLINE: the browser is replaced by a fake that reads the
-saved pages in mock_site/, and every output folder points at a temporary directory."""
+saved pages in mock_site/, the AI is switched off, and every output folder points at a
+temporary directory."""
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -17,6 +19,27 @@ def isolated_outputs(tmp_path, monkeypatch):
     monkeypatch.setenv("EVIDENCE_DIR", str(tmp_path / "evidence"))
     monkeypatch.setenv("ALLOWED_DOMAINS", "localhost,127.0.0.1")
     monkeypatch.setenv("RATE_LIMIT_SECONDS", "0")
+
+
+def _ai_off(*args, **kwargs):
+    """Stand-in for the DeepSeek functions: always fails, never touches the network."""
+    return {"ok": False, "error_type": "ai_disabled_in_tests",
+            "detail": "The AI is switched off in the test suite"}
+
+
+@pytest.fixture(autouse=True)
+def no_live_ai(monkeypatch):
+    """Tests must never call the real DeepSeek API (it costs money and gives different
+    answers every time). If the AI fails, the engine keeps its own report."""
+    backend = str(ROOT / "backend")
+    if backend not in sys.path:
+        sys.path.insert(0, backend)
+    try:
+        from services import engine_runner
+    except Exception:
+        return  # tests that do not use the backend do not need this
+    monkeypatch.setattr(engine_runner, "evaluate_reasoning", _ai_off)
+    monkeypatch.setattr(engine_runner, "generate_completion_summary", _ai_off)
 
 
 def fake_fetch(url, run_id):
