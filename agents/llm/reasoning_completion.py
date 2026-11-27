@@ -13,9 +13,15 @@ class AIReasoningOutput(BaseModel):
     change_category: Literal[
         "price_drop",
         "price_hike",
+        "discount_increase",
+        "discount_decrease",
         "new_offer",
+        "offer_removed",
+        "validity_change",
+        "availability_change",
         "copy_change",
         "partner_update",
+        "multiple_changes",
         "no_change",
         "extraction_error",
     ]
@@ -51,12 +57,43 @@ def evaluate_reasoning(
     system_prompt = (
         "You are the MakeMyTrip Operations Reasoning & Change-Detection Agent. "
         "Analyze current_records, previous_records, and detected_changes. "
+        "Use only the supplied evidence. Never invent prices, discounts, "
+        "booking trends, or business outcomes.\n"
+
         "Rules:\n"
         "1. Distinguish meaningful business changes from formatting noise.\n"
-        "2. Set needs_rerun=true ONLY if critical fields look incomplete due to a transient load issue.\n"
-        f"3. Set requires_human_review=true if confidence_score < {NEEDS_REVIEW_BELOW} or any item has 'missing_data'.\n"
-        "4. Explain your logic concisely in reasoning_trace."
-    )
+
+        "2. IMPORTANT: A discount decreasing from 25% to 15% means "
+        "the discount became smaller. It is NOT a price drop. "
+        "A smaller discount may increase the effective customer price, "
+        "but do not claim an actual price change without price data.\n"
+
+        "3. Use price_drop and price_hike only when actual hotel "
+        "or product price values decrease or increase.\n"
+
+        "4. For offers, explain discount increases or decreases "
+        "accurately in reasoning_trace. Do not classify a discount "
+        "reduction as price_drop.\n"
+
+        "5. Set needs_rerun=true ONLY if critical fields appear "
+        "incomplete because of a transient page-loading issue.\n"
+
+        f"6. Set requires_human_review=true if confidence_score "
+        f"< {NEEDS_REVIEW_BELOW}, or any item has missing_data, "
+        "or any extracted record has confidence below the threshold.\n"
+
+        "7. confidence_score represents confidence in the overall "
+        "reasoning, not the confidence of every extracted record. "
+        "Explain low-confidence individual records separately.\n"
+
+        "8. Explain your logic concisely in reasoning_trace."
+        
+        "9. If detected_changes contain multiple distinct types of "
+        "business changes, set change_category='multiple_changes'. "
+        "Use discount_increase or discount_decrease when that is "
+        "the primary change type. Never classify discount changes "
+        "as price changes without actual price evidence.\n"
+)
 
     user_payload = {
         "workflow": workflow,

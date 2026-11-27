@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent  # the repo root
 
 def _load_env_file():
     """Read KEY=VALUE lines from <repo>/.env into os.environ (never overrides real env vars)."""
-    env_file = ROOT / ".env"
+    env_file = ROOT / "backend" / ".env"
     if not env_file.exists():
         return
     for line in env_file.read_text(encoding="utf-8").splitlines():

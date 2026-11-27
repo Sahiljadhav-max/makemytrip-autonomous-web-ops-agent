@@ -84,6 +84,9 @@ class Comparison(Base):
     change_class: Mapped[str] = mapped_column(String(50), default="")
     detail: Mapped[str] = mapped_column(Text, default="")
     confidence: Mapped[float] = mapped_column(default=1.0)
+    # Human review tracking (risk-based): not_required, pending, accepted, rejected, corrected
+    review_required: Mapped[bool] = mapped_column(default=False)
+    review_status: Mapped[str] = mapped_column(String(50), default="not_required")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

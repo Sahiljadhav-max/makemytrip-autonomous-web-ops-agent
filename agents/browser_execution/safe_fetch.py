@@ -50,6 +50,20 @@ def safe_fetch(url, run_id):
             browser = p.chromium.launch()
             try:
                 page = browser.new_page()
+
+                def guard_request(route):
+                    request_url = route.request.url
+                    parsed = urlparse(request_url)
+                    host = (parsed.hostname or "").lower()
+
+                    if parsed.scheme not in ("http", "https") or host not in allowed:
+                        route.abort()
+                        return
+
+                    route.continue_()
+
+                page.route("**/*", guard_request)
+
                 response = page.goto(url, timeout=TIMEOUT_MS)
                 if response is None or response.status >= 400:
                     status = response.status if response else "no response"

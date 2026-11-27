@@ -52,9 +52,75 @@ def fake_fetch(url, run_id):
 
 @pytest.fixture
 def engine(monkeypatch):
-    """The engine module with the browser swapped for fake_fetch."""
+    """Use offline mock pages for both the old and AI workflow engines."""
     from agents import run
+
+    from agents.workflows import offers, hotels, campaigns
+    from agents.snapshot import load_snapshot
+    from extraction.schemas.contract import (
+        to_contract_batch,
+        to_contract_changes,
+    )
+
     monkeypatch.setattr(run, "safe_fetch", fake_fetch)
+
+    workflows = {
+        "offers": offers,
+        "hotels": hotels,
+        "campaigns": campaigns,
+    }
+
+    def offline_ai_workflow(workflow_name, objective, url, run_id):
+        response = fake_fetch(url, run_id)
+
+        if not response["ok"]:
+            return {
+                "state": "failed",
+                "error_type": response["error_type"],
+                "detail": response["detail"],
+            }
+
+        workflow = workflows[workflow_name]
+        records = workflow.extract(response["html"], url)
+
+        previous = load_snapshot(workflow_name)
+        baseline = previous is None
+
+        changes = (
+            [] if baseline
+            else workflow.compare(previous, records)
+        )
+
+        report = None
+        if not baseline:
+            report, _ = workflow.summarize(changes)
+
+        return {
+            "run_id": run_id,
+            "workflow": workflow_name,
+            "url": url,
+            "state": "completed",
+            "baseline": baseline,
+            "records": records,
+            "previous_records": previous or [],
+            "changes": changes,
+            "report": report,
+            "batch": to_contract_batch(
+                run_id, workflow_name, records
+            ),
+            "change_batch": to_contract_changes(
+                run_id, changes
+            ),
+        }
+
+    # Patch the function where engine_runner actually uses it.
+    from services import engine_runner
+    monkeypatch.setattr(
+        engine_runner,
+        "run_ai_workflow",
+        offline_ai_workflow,
+    )
+
     return run
 
 

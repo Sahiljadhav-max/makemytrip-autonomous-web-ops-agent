@@ -33,7 +33,6 @@ from api.compare import router as compare_router
 from api.baseline import router as baseline_router
 from api.feedback import router as feedback_router
 from api.engine import router as engine_router  
-from api.result import router as result_router
 from api.stats import router as stats_router
 from api.ai_plan import router as ai_plan_router
 from api.ai_result import router as ai_result_router
@@ -67,7 +66,6 @@ app.include_router(compare_router)
 app.include_router(baseline_router)
 app.include_router(feedback_router)
 app.include_router(engine_router) 
-app.include_router(result_router)
 app.include_router(stats_router)
 app.include_router(ai_plan_router)
 app.include_router(ai_result_router)

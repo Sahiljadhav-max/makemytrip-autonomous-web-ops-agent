@@ -32,8 +32,6 @@ def start_run(client, workflow, url, steps=None):
     plan = client.post("/api/plans", json={"task_id": task["id"], "steps": steps}).json()
     run = client.post("/api/runs", json={"plan_id": plan["id"]}).json()
     # The TestClient waits for the background work to finish before it returns
-    response = client.post(f"/api/runs/{run['id']}/execute")
-    assert response.status_code == 202
     return run["id"]
 
 

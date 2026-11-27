@@ -214,11 +214,13 @@ def render():
 
     extraction_schema = plan.get("extraction_schema") or {}
 
-    fields = (
-        extraction_schema.get("expected_fields", [])
-        if isinstance(extraction_schema, dict)
-        else []
-    )
+    fields = []
+
+    if isinstance(extraction_schema, dict):
+        fields = extraction_schema.get("expected_fields")
+
+        if fields is None:
+            fields = extraction_schema
 
     if isinstance(fields, list) and fields:
         st.write(", ".join(str(field) for field in fields))
@@ -295,7 +297,7 @@ def render():
                     st.session_state["approved_plan"] = result
                     st.session_state["plan_approved"] = True
 
-                    st.success("Plan approved successfully!")
+                    st.session_state["approval_success"] = True
                     st.rerun()
 
             except APIError as error:

@@ -1,10 +1,11 @@
 import json
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from database.db import get_db
-from database.models import ExtractedRecord, Plan, Run, RunLog, Task
+from database.models import Comparison, ExtractedRecord, Feedback, Plan, Run, RunLog, Task
 from schemas import RunCreate, RunOut, RunStateUpdate
 
 router = APIRouter(prefix="/api/runs", tags=["runs"])
@@ -31,6 +32,20 @@ def get_workflow(db: Session, run_id: int):
     return row[0] if row else None
 
 
+def has_review_decision(db: Session, run_id: int) -> bool:
+    """True for a run-level review decision or a decision about a flagged finding."""
+    return (
+        db.query(Feedback.id)
+        .outerjoin(Comparison, Feedback.comparison_id == Comparison.id)
+        .filter(
+            Feedback.run_id == run_id,
+            or_(Feedback.comparison_id.is_(None), Comparison.review_required.is_(True)),
+        )
+        .first()
+        is not None
+    )
+
+
 def to_out(run: Run, db: Session = None) -> RunOut:
     return RunOut(
         id=run.id,
@@ -53,7 +68,7 @@ def add_log(run: Run, message: str):
 
 
 @router.post("", response_model=RunOut, status_code=201)
-def create_run(payload: RunCreate, db: Session = Depends(get_db)):
+def create_run(payload: RunCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     plan = db.get(Plan, payload.plan_id)
     if plan is None:
         raise HTTPException(status_code=404, detail="Plan not found")
@@ -67,7 +82,13 @@ def create_run(payload: RunCreate, db: Session = Depends(get_db)):
     db.add(run)
     db.commit()
     db.refresh(run)
-    return to_out(run, db)
+    response = to_out(run, db)
+
+    # Start only after the run is committed. execute_run opens its own DB session.
+    # Import here to avoid a circular import: engine_runner imports update_state.
+    from services.engine_runner import execute_run
+    background_tasks.add_task(execute_run, run.id)
+    return response
 
 
 @router.get("", response_model=list[RunOut])
@@ -94,6 +115,22 @@ def update_state(run_id: int, payload: RunStateUpdate, db: Session = Depends(get
             status_code=400,
             detail=f"Cannot move from '{run.state}' to '{payload.state}'",
         )
+    if payload.state == "completed":
+        pending = (
+            db.query(Comparison)
+            .filter(Comparison.run_id == run.id, Comparison.review_status == "pending")
+            .count()
+        )
+        if pending > 0:
+            raise HTTPException(
+                status_code=409,
+                detail=f"{pending} finding(s) still need human review",
+            )
+        if run.state == "pending_review" and not has_review_decision(db, run.id):
+            raise HTTPException(
+                status_code=409,
+                detail="This run is waiting for a human review decision",
+            )
     run.state = payload.state
     run.updated_at = datetime.utcnow()
     if payload.state == "failed":

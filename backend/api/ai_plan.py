@@ -63,8 +63,8 @@ def create_ai_plan(payload: AiPlanRequest, db: Session = Depends(get_db)):
         task_id=task.id,
         steps=json.dumps(plan_data["steps"]),
         extraction_schema=json.dumps(plan_data["extraction_schema"]),
-        requires_approval=plan_data["requires_approval"],
-        approved=not plan_data["requires_approval"],
+        requires_approval=True,
+        approved=False,
     )
     task.status = "plan_generated"
     db.add(plan)
