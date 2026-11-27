@@ -2,7 +2,7 @@ import streamlit as st
 from datetime import date, timedelta
 
 from app.config import WORKFLOWS
-from app.api_client import APIError, create_task, create_plan
+from app.api_client import APIError, create_task, create_ai_plan
 
 
 TASK_OPTIONS = {
@@ -219,22 +219,10 @@ def render():
             try:
                 created_task = create_task(task_payload)
 
-                plan_payload = {
-                    "task_id": created_task["id"],
-                    "steps": [
-                        {
-                            "action": "open_page",
-                            "workflow": workflow,
-                            "url": website_url.strip()
-                        }
-                    ],
-                    "extraction_schema": {
-                        "expected_fields": expected_fields
-                    },
-                    "requires_approval": True
-                }
-
-                created_plan = create_plan(plan_payload)
+                created_plan = create_ai_plan(
+                    created_task["id"],
+                    website_url.strip()
+                )
 
                 task_draft = {
                     "workflow": workflow,
@@ -258,7 +246,7 @@ def render():
                 st.session_state["task_draft"] = task_draft
                 st.session_state["created_task"] = created_task
                 st.session_state["created_plan"] = created_plan
-                st.session_state["plan_id"] = created_plan["id"]
+                st.session_state["plan_id"] = created_plan["plan_id"]
                 st.session_state.pop("current_plan", None)
                 st.session_state.pop("loaded_plan_id", None)
                 st.session_state.pop("approved_plan", None)
@@ -266,7 +254,7 @@ def render():
                 st.success(
                     f"Task and plan created successfully! "
                     f"Task ID: {created_task.get('id')} | "
-                    f"Plan ID: {created_plan.get('id')}"
+                    f"Plan ID: {created_plan.get('plan_id')}"
                 )
             except APIError as error:
                 st.error(f"Could not create task in the backend: {error}")

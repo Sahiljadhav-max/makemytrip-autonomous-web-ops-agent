@@ -68,6 +68,16 @@ def check_backend():
 def create_task(payload):
     return request_api("POST", "/api/tasks", payload)
 
+def create_ai_plan(task_id, website_url):
+    return request_api(
+        "POST",
+        "/api/ai/plan",
+        {
+            "task_id": task_id,
+            "url_hint": website_url,
+        },
+    )
+
 
 def get_tasks():
     return request_api("GET", "/api/tasks")

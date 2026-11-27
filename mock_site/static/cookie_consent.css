@@ -1,0 +1,48 @@
+
+#cookie-consent-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.cookie-consent-dialog {
+    background: white;
+    padding: 28px;
+    border-radius: 12px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    font-family: Arial, sans-serif;
+}
+
+.cookie-consent-dialog h2 {
+    margin-top: 0;
+}
+
+.cookie-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cookie-actions button {
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#accept-cookies {
+    background: #174ea6;
+    color: white;
+}
+
+#reject-cookies {
+    background: #e5e7eb;
+    color: #111827;
+}

@@ -1,34 +1,36 @@
-"""Runs the workflow engine for one run and saves what it returns into the database.
+"""Execute AI workflows and persist results through backend APIs."""
 
-Flow:  POST /api/runs  (creates the run)  ->  POST /api/runs/{id}/execute  (this file does the work)
-
-The engine (agents/) does the browsing, extraction and comparison. This file only moves the
-engine's output into the tables, one state at a time. It calls the SAME functions the API
-endpoints use, so every rule (allowed state moves, step log, run_logs) still applies.
-"""
 import json
 import sys
 from pathlib import Path
 
 from fastapi import HTTPException
 
-# The engine lives in <repo root>/agents, one folder above backend/
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
-from agents.run import run_workflow  # noqa: E402  (needs the path line above)
-from api.compare import CompareRequest, save_changes  # noqa: E402
-from api.extract import ExtractRequest, extract  # noqa: E402
-from api.runs import update_state  # noqa: E402
-from database.db import SessionLocal  # noqa: E402
-from database.models import Plan, Run  # noqa: E402
-from schemas import RunStateUpdate  # noqa: E402
+from agents.browser_execution.ai_workflow_adapter import run_ai_workflow
+from agents.snapshot import save_snapshot
+from agents.llm.reasoning_completion import (
+    evaluate_reasoning,
+    generate_completion_summary,
+)
+from services.ai_logging import call_and_log
+from api.compare import CompareRequest, save_changes
+from api.extract import ExtractRequest, extract
+from api.runs import update_state
+from database.ai_models import AiRunResult
+from database.db import SessionLocal
+from database.models import Comparison, Plan, Run, Task
+from schemas import RunStateUpdate
 
 
 def find_target(plan):
-    """A plan says what to run through ONE step that has a 'workflow' and a 'url', e.g.
-    {"action": "open_page", "workflow": "offers", "url": "http://localhost:8000/v2/offers.html"}"""
+    """Get the workflow and URL from a plan."""
+    if plan is None:
+        return None, None
+
     for step in json.loads(plan.steps):
         if isinstance(step, dict) and step.get("workflow") and step.get("url"):
             return step["workflow"], step["url"]
@@ -36,46 +38,195 @@ def find_target(plan):
 
 
 def _move(db, run_id, state, message="", summary=""):
-    update_state(run_id, RunStateUpdate(state=state, message=message, summary=summary), db)
+    update_state(
+        run_id,
+        RunStateUpdate(state=state, message=message, summary=summary),
+        db,
+    )
 
 
 def _fail(db, run_id, reason):
     try:
         _move(db, run_id, "failed", reason)
     except HTTPException:
-        pass  # the run had already finished, so there is nothing left to mark
+        pass
+
+
+def _ai_error(out):
+    return f"{out.get('error_type', 'ai_error')}: {out.get('detail', out.get('error', ''))}"
+
+
+def _count_pending(db, run_id):
+    """Count findings still waiting for human review."""
+    return (
+        db.query(Comparison)
+        .filter(
+            Comparison.run_id == run_id,
+            Comparison.review_status == "pending",
+        )
+        .count()
+    )
+
+
+def _save_ai_result(db, run_id, reasoning, completion, report_text, final_status):
+    """Store AI reasoning and completion results without breaking the run."""
+    try:
+        db.add(
+            AiRunResult(
+                run_id=run_id,
+                reasoning=json.dumps(reasoning, default=str),
+                completion=json.dumps(completion, default=str),
+                report_text=report_text,
+                final_status=final_status,
+            )
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
 
 
 def execute_run(run_id: int):
-    """Runs in the background. Uses its own database session, because the request that
-    started it has already finished."""
+    """Execute an AI workflow using a separate database session."""
     db = SessionLocal()
     try:
         run = db.get(Run, run_id)
-        workflow, url = find_target(db.get(Plan, run.plan_id))
-        if not workflow:
-            _fail(db, run_id, "The plan has no step with a 'workflow' and a 'url'")
+        if run is None:
             return
 
-        result = run_workflow(workflow, url, run_id=run_id)  # the browser work happens here
+        task = db.get(Task, run.task_id)
+        if task is None:
+            _fail(db, run_id, "Task not found")
+            return
+
+        plan = db.get(Plan, run.plan_id)
+        workflow, url = find_target(plan)
+        if not workflow:
+            _fail(db, run_id, "The plan has no valid workflow and URL")
+            return
+
+        # AI browser execution and extraction/comparison preparation.
+        result = run_ai_workflow(
+            workflow_name=workflow,
+            objective=task.objective,
+            url=url,
+            run_id=run_id,
+        )
+
+        if result["state"] == "human_required":
+            _move(
+                db,
+                run_id,
+                "pending_review",
+                result.get("detail", "AI browser requires human intervention"),
+            )
+            return
+
         if result["state"] == "failed":
             _fail(db, run_id, f"{result['error_type']}: {result['detail']}")
             return
 
-        _move(db, run_id, "extracting", f"Engine read {len(result['records'])} records from {url}")
+        # Extraction.
+        _move(db, run_id, "extracting", f"AI extracted {len(result['records'])} records")
         extract(ExtractRequest(**result["batch"]), db)
 
+        # Baseline: save only after backend extraction and state transition succeed.
         if result["baseline"]:
-            _move(db, run_id, "completed", "Baseline saved, nothing to compare yet",
-                  summary="Baseline saved. Run this workflow again to see changes.")
+            _move(
+                db,
+                run_id,
+                "completed",
+                "Baseline extracted successfully",
+                summary="Baseline extracted. Run this workflow again to detect changes.",
+            )
+            save_snapshot(result["records"], workflow=workflow)
             return
 
-        _move(db, run_id, "comparing", f"Comparing with the previous run ({len(result['changes'])} items)")
+        # Comparison.
+        _move(db, run_id, "comparing", f"Detected {len(result['changes'])} change(s)")
         save_changes(CompareRequest(**result["change_batch"]), db)
-        _move(db, run_id, result["state"], "Comparison finished", summary=result["report"])
 
-    except Exception as e:  # anything unexpected becomes a visible failure, never a silent one
+        # AI reasoning.
+        _move(db, run_id, "reasoning", "AI is evaluating detected changes")
+        reasoning_out = call_and_log(
+            db,
+            "reasoning",
+            evaluate_reasoning,
+            run_id=run_id,
+            workflow=workflow,
+            url=result["url"],
+            current_records=result["records"],
+            previous_records=result["previous_records"],
+            detected_changes=result["changes"],
+        )
+        if not reasoning_out.get("ok"):
+            _move(
+                db,
+                run_id,
+                "pending_review",
+                f"AI reasoning failed: {_ai_error(reasoning_out)}",
+                summary=result["report"] or "",
+            )
+            save_snapshot(result["records"], workflow=workflow)
+            return
+
+        reasoning_data = reasoning_out["reasoning"]
+
+        # AI completion.
+        completion_out = call_and_log(
+            db,
+            "completion",
+            generate_completion_summary,
+            run_id=run_id,
+            workflow=workflow,
+            url=result["url"],
+            reasoning_data=reasoning_data,
+            detected_changes=result["changes"],
+        )
+        if not completion_out.get("ok"):
+            _save_ai_result(
+                db, run_id, reasoning_data, {}, result["report"] or "", "pending_review"
+            )
+            _move(
+                db,
+                run_id,
+                "pending_review",
+                f"AI completion failed: {_ai_error(completion_out)}",
+                summary=result["report"] or "",
+            )
+            save_snapshot(result["records"], workflow=workflow)
+            return
+
+        # Preserve human-review protection from backend v3.1.
+        final_status = completion_out["status"]
+        message = "AI summary ready"
+        pending = _count_pending(db, run_id)
+        if final_status == "completed" and pending > 0:
+            final_status = "pending_review"
+            message = f"{pending} finding(s) still require human review"
+
+        if reasoning_data.get("requires_human_review"):
+            final_status = "pending_review"
+            message = "AI requested human review"
+
+        _save_ai_result(
+            db,
+            run_id,
+            reasoning_data,
+            completion_out["completion"],
+            completion_out["report_text"],
+            final_status,
+        )
+        _move(
+            db,
+            run_id,
+            final_status,
+            message,
+            summary=completion_out["report_text"],
+        )
+        save_snapshot(result["records"], workflow=workflow)
+
+    except Exception as exc:
         db.rollback()
-        _fail(db, run_id, f"unexpected_error: {e}")
+        _fail(db, run_id, f"unexpected_error: {exc}")
     finally:
         db.close()
