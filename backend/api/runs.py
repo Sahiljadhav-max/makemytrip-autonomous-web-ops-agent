@@ -5,6 +5,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from database.db import get_db
+from services.auth_pause import resume as signal_auth_resume, waiting as auth_waiting
 from database.models import Comparison, ExtractedRecord, Feedback, Plan, Run, RunLog, Task
 from schemas import RunCreate, RunOut, RunStateUpdate
 
@@ -12,7 +13,8 @@ router = APIRouter(prefix="/api/runs", tags=["runs"])
 
 # Allowed moves between states (my own choice; the PDF lists the states but not the transitions)
 ALLOWED = {
-    "running": ["extracting", "failed"],
+    "running": ["waiting_auth", "extracting", "failed"],
+    "waiting_auth": ["running", "failed"],
     "extracting": ["comparing", "completed", "failed", "pending_review"],
     "comparing": ["reasoning", "completed", "failed", "pending_review"],
     "reasoning": ["completed", "failed", "pending_review"],
@@ -145,3 +147,17 @@ def update_state(run_id: int, payload: RunStateUpdate, db: Session = Depends(get
     db.commit()
     db.refresh(run)
     return to_out(run, db)
+
+
+
+@router.post("/{run_id}/resume-auth")
+def resume_auth(run_id: int, db: Session = Depends(get_db)):
+    """Signal the active browser worker; never bypass login verification."""
+    run = db.get(Run, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    if run.state != "waiting_auth" or not auth_waiting(run_id):
+        raise HTTPException(status_code=409, detail="Run is not waiting for live authentication")
+    if not signal_auth_resume(run_id):
+        raise HTTPException(status_code=409, detail="Authentication already resumed")
+    return {"ok": True, "run_id": run_id, "message": "Continue signal sent; verifying login"}

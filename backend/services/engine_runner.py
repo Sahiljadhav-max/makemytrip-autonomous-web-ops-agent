@@ -17,6 +17,7 @@ from agents.llm.reasoning_completion import (
     generate_completion_summary,
 )
 from services.ai_logging import call_and_log
+from services.auth_pause import register, unregister
 from api.compare import CompareRequest, save_changes
 from api.extract import ExtractRequest, extract
 from api.runs import update_state
@@ -104,26 +105,30 @@ def execute_run(run_id: int):
             _fail(db, run_id, "The plan has no valid workflow and URL")
             return
 
+        # In-memory event; Playwright stays alive on this worker thread.
+        def pause_for_auth(reason):
+            event = register(run_id)
+            try:
+                _move(db, run_id, "waiting_auth", reason)
+                return event.wait(timeout=900)  # 15 minutes maximum
+            finally:
+                unregister(run_id, event)
+
         # AI browser execution and extraction/comparison preparation.
         result = run_ai_workflow(
             workflow_name=workflow,
             objective=task.objective,
             url=url,
             run_id=run_id,
+            auth_pause=pause_for_auth,
         )
-
-        if result["state"] == "human_required":
-            _move(
-                db,
-                run_id,
-                "pending_review",
-                result.get("detail", "AI browser requires human intervention"),
-            )
-            return
-
         if result["state"] == "failed":
             _fail(db, run_id, f"{result['error_type']}: {result['detail']}")
             return
+
+        # Resume the ordinary workflow after verified authentication.
+        if db.get(Run, run_id).state == "waiting_auth":
+            _move(db, run_id, "running", "Authentication verified; continuing run")
 
         # Extraction.
         _move(db, run_id, "extracting", f"AI extracted {len(result['records'])} records")

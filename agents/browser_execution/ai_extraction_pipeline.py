@@ -19,6 +19,7 @@ def run_ai_extraction(
     objective: str,
     url: str,
     decision_function=None,
+    auth_pause=None,
 ) -> dict:
     """Navigate with AI, then extract records from the final page."""
 
@@ -35,12 +36,13 @@ def run_ai_extraction(
         objective=objective,
         url=url,
         decision_function=decision_function,
+        auth_pause=auth_pause,
     )
 
     if not browser_result.get("ok"):
         return browser_result
 
-    # Human intervention must never trigger extraction.
+    # Extract only when browser navigation completed successfully.
     if browser_result.get("status") != "completed":
         return browser_result
 

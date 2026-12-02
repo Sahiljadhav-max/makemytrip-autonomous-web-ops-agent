@@ -1,124 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>SkyNest Holidays - Partner Login</title>
-
-    <link rel="stylesheet" href="/static/cookie_consent.css">
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 1000px;
-            margin: 30px auto;
-            padding: 20px;
-        }
-
-        nav {
-            display: flex;
-            gap: 20px;
-            padding: 15px;
-            background: #eef4ff;
-            border-radius: 8px;
-        }
-
-        nav a {
-            color: #174ea6;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        nav a:hover {
-            text-decoration: underline;
-        }
-
-        .access-panel {
-            border: 1px solid #d5dce8;
-            background: #f8faff;
-            padding: 24px;
-            margin-top: 24px;
-            border-radius: 10px;
-        }
-
-        .access-panel h2 {
-            margin-top: 0;
-        }
-
-        .access-panel label {
-            display: block;
-            margin: 12px 0 5px;
-        }
-
-        .access-panel input {
-            display: block;
-            padding: 9px;
-            max-width: 320px;
-            width: 100%;
-        }
-
-        .access-panel button {
-            margin-top: 15px;
-            padding: 10px 16px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h1>SkyNest Holidays: Partner Login</h1>
-        
-    <nav aria-label="Main navigation">
-        <a href="/v1/offers.html">Offers</a>
-        <a href="/v1/hotels.html">Hotels</a>
-        <a href="/v1/campaigns.html">Campaigns</a>
-    </nav>
-    
-    </header>
-
-    <main>
-        
-    <section
-        class="access-panel"
-        id="login-required"
-        data-access-state="login_required"
-    >
-        <h2>Sign in required</h2>
-
-        <p>
-            You must sign in to access the protected
-            travel partner dashboard.
-        </p>
-
-        <p>
-            Authentication is required before continuing.
-            Automated agents must request human assistance.
-        </p>
-
-        <form id="demo-login-form">
-            <label for="demo-email">Email</label>
-            <input
-                id="demo-email"
-                type="email"
-                autocomplete="off"
-            >
-
-            <label for="demo-password">Password</label>
-            <input
-                id="demo-password"
-                type="password"
-                autocomplete="off"
-            >
-
-            <button type="button" disabled>
-                Sign in (demo only)
-            </button>
-        </form>
-
-        <p>This is a simulated login page. No credentials are collected.</p>
-    </section>
-    
-    </main>
-
-    <script src="/static/cookie_consent.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkyNest - Login</title></head>
+<body data-auth-page="login">
+<h2>SkyNest Holidays — Login</h2>
+<form id="login-form">
+<label>Email <input type="email" name="email" required autocomplete="username"></label><br>
+<label>Password <input type="password" name="password" required autocomplete="current-password"></label><br>
+<button type="submit">Log in</button>
+</form>
+<p id="message" role="status"></p>
+<p>New user? <a href="/v1/signup.html">Create an account</a></p>
+<script>
+const form = document.getElementById('login-form');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const email = form.elements.email.value.trim().toLowerCase();
+  const password = form.elements.password.value;
+  const account = JSON.parse(localStorage.getItem('skynest_demo_account') || 'null');
+  if (!account || account.email !== email || account.password !== password) {
+    document.getElementById('message').textContent = 'Incorrect credentials. Create a demo account first or check your details.';
+    return;
+  }
+  localStorage.setItem('skynest_authenticated', 'true');
+  document.body.dataset.authStatus = 'authenticated';
+  document.getElementById('message').textContent = 'Authentication successful. Return to the agent to continue.';
+});
+</script>
+</body></html>

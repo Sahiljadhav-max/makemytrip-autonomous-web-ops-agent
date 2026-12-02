@@ -12,7 +12,6 @@ ALLOWED_ACTIONS = {
     "wait",
     "extract",
     "finish",
-    "request_human",
 }
 
 ACTION_FIELDS = {
@@ -23,7 +22,6 @@ ACTION_FIELDS = {
     "wait": {"action", "seconds"},
     "extract": {"action"},
     "finish": {"action"},
-    "request_human": {"action", "reason"},
 }
 
 
@@ -106,12 +104,6 @@ def validate_action(
             or not 0 <= seconds <= 5
         ):
             return reject("Wait must be between 0 and 5 seconds")
-
-    elif action == "request_human":
-        reason = action_data.get("reason")
-
-        if not isinstance(reason, str) or not reason.strip():
-            return reject("Human request requires a reason")
 
     return {
         "valid": True,

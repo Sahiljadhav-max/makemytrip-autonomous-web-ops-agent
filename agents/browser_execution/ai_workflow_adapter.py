@@ -23,6 +23,7 @@ def run_ai_workflow(
     run_id,
     extraction_function=None,
     snapshot_loader=None,
+    auth_pause=None,
 ):
     """Return backend-compatible results without saving snapshots."""
 
@@ -36,16 +37,19 @@ def run_ai_workflow(
     extract = extraction_function or run_ai_extraction
     load = snapshot_loader or load_snapshot
 
-    result = extract(
+    extraction_args = dict(
         workflow_name=workflow_name,
         objective=objective,
         url=url,
     )
+    if auth_pause is not None:
+        extraction_args["auth_pause"] = auth_pause
+    result = extract(**extraction_args)
 
     if not result.get("ok") or result.get("status") != "completed":
         status = result.get("status", "extraction_failed")
         return {
-            "state": "human_required" if status == "human_required" else "failed",
+            "state": "failed",
             "error_type": status,
             "detail": result.get("error", status),
             "history": result.get("history", []),

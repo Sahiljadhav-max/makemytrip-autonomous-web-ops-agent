@@ -138,3 +138,11 @@ def get_run_evidence(run_id):
 
 def get_dashboard_stats():
     return request_api("GET", "/api/stats")
+
+def get_ai_run_result(run_id):
+    return request_api("GET", f"/api/runs/{run_id}/ai")
+
+
+
+def resume_auth(run_id):
+    return request_api("POST", f"/api/runs/{run_id}/resume-auth")

@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <title>SkyNest Holidays - Hotel Rates</title>
 
+    <script>
+      // Mock-only client-side gate. Real sites must enforce access server-side.
+      if (localStorage.getItem('skynest_authenticated') !== 'true') {
+        window.location.replace('/v1/signup.html');
+      }
+    </script>
     <link rel="stylesheet" href="/static/cookie_consent.css">
 
     <style>
@@ -68,6 +74,7 @@
         <h1>SkyNest Holidays: Hotel Rates</h1>
         
     <nav aria-label="Main navigation">
+        <a href="/v2/index.html">Home</a>
         <a href="/v2/offers.html">Offers</a>
         <a href="/v2/hotels.html">Hotels</a>
         <a href="/v2/campaigns.html">Campaigns</a>

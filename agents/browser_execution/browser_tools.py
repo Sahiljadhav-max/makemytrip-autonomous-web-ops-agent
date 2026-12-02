@@ -1,10 +1,10 @@
-
 from urllib.parse import urlparse, urljoin
 
 from playwright.sync_api import sync_playwright
 
 from agents.browser_execution.action_validator import validate_action
 from agents import config
+from agents.browser_execution.auth_session import restore_session
 
 
 TIMEOUT_MS = 15000
@@ -25,7 +25,7 @@ class BrowserTools:
         self.playwright = sync_playwright().start()
 
         try:
-            self.browser = self.playwright.chromium.launch()
+            self.browser = self.playwright.chromium.launch(headless=False)
             self.page = self.browser.new_page(
                 accept_downloads=False
             )
@@ -62,13 +62,31 @@ class BrowserTools:
             and parsed.hostname in {"localhost", "127.0.0.1"}
             and parsed.port == 8000
             and parsed.hostname in config.allowed_domains()
-            and route.request.method == "GET"
+            and route.request.method in {"GET", "POST"}
         )
 
         if allowed:
             route.continue_()
         else:
             route.abort()
+
+    def restore_auth(self, url):
+        """Restore cookies/local storage into a new context before navigation."""
+        from agents.browser_execution.auth_session import state_path
+        path = state_path(url)
+        if not path.is_file():
+            return False
+        try:
+            # Storage state must be loaded when creating a context.
+            old = self.page.context
+            context = self.browser.new_context(storage_state=str(path), accept_downloads=False)
+            page = context.new_page()
+            page.route("**/*", self._guard_request)
+            self.page = page
+            old.close()
+            return True
+        except Exception:
+            return False
 
     def navigate(self, url):
         """Navigate only to an approved mock website."""
@@ -325,6 +343,13 @@ class BrowserTools:
         )
 
         if not validation["valid"]:
+            print(
+                "BROWSER CLICK REGISTRY MISMATCH:",
+                "target=", repr(target_id),
+                "registered=", list(self.approved_targets.keys()),
+                "url=", self.page.url if self.page else None,
+                flush=True,
+            )
             return {
                 "ok": False,
                 "error": validation["reason"],

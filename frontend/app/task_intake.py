@@ -2,7 +2,7 @@ import streamlit as st
 from datetime import date, timedelta
 
 from app.config import WORKFLOWS
-from app.api_client import APIError, create_task, create_ai_plan
+from app.api_client import APIError, create_task, create_plan, create_ai_plan
 
 
 TASK_OPTIONS = {
@@ -246,15 +246,16 @@ def render():
                 st.session_state["task_draft"] = task_draft
                 st.session_state["created_task"] = created_task
                 st.session_state["created_plan"] = created_plan
+                st.write("DEBUG - AI Plan Response:", created_plan)
                 st.session_state["plan_id"] = created_plan["plan_id"]
                 st.session_state.pop("current_plan", None)
                 st.session_state.pop("loaded_plan_id", None)
                 st.session_state.pop("approved_plan", None)
-                st.session_state["plan_approved"] = False
+                st.session_state["plan_approved"] = bool(created_plan.get("approved"))
                 st.success(
                     f"Task and plan created successfully! "
                     f"Task ID: {created_task.get('id')} | "
-                    f"Plan ID: {created_plan.get('plan_id')}"
+                    f"Plan ID: {created_plan.get('id')}"
                 )
             except APIError as error:
                 st.error(f"Could not create task in the backend: {error}")

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>SkyNest Holidays - Home</title>
+
+    <script>
+      // Mock-only client-side gate. Real sites must enforce access server-side.
+      if (localStorage.getItem('skynest_authenticated') !== 'true') {
+        window.location.replace('/v1/signup.html');
+      }
+    </script>
+    <link rel="stylesheet" href="/static/cookie_consent.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            background: #eef4ff;
+            border-radius: 8px;
+        }
+
+        nav a {
+            color: #174ea6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .access-panel {
+            border: 1px solid #d5dce8;
+            background: #f8faff;
+            padding: 24px;
+            margin-top: 24px;
+            border-radius: 10px;
+        }
+
+        .access-panel h2 {
+            margin-top: 0;
+        }
+
+        .access-panel label {
+            display: block;
+            margin: 12px 0 5px;
+        }
+
+        .access-panel input {
+            display: block;
+            padding: 9px;
+            max-width: 320px;
+            width: 100%;
+        }
+
+        .access-panel button {
+            margin-top: 15px;
+            padding: 10px 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SkyNest Holidays: Home</h1>
+        
+    <nav aria-label="Main navigation">
+        <a href="/v1/index.html">Home</a>
+        <a href="/v1/offers.html">Offers</a>
+        <a href="/v1/hotels.html">Hotels</a>
+        <a href="/v1/campaigns.html">Campaigns</a>
+    </nav>
+    
+    </header>
+
+    <main>
+        <section class="access-panel">
+      <h2>Welcome to SkyNest Holidays</h2>
+      <p>Explore our travel offers, hotels, and campaigns using the navigation above.</p>
+      <p>Select a section to view current information.</p>
+    </section>
+    </main>
+
+    <script src="/static/cookie_consent.js"></script>
+</body>
+</html>

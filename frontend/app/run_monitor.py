@@ -5,7 +5,9 @@ from app.api_client import (
     get_run,
     get_run_result,
     start_run,
-    execute_run,
+    get_ai_run_result,
+    get_plan,
+    resume_auth,
     APIError,
 )
 from app.config import TERMINAL_STATES, POLL_INTERVAL_SECONDS
@@ -211,6 +213,7 @@ def monitor_run(run_id):
                 progress_values = {
                     "created": 5,
                     "running": 30,
+                    "waiting_auth": 30,
                     "extracting": 60,
                     "comparing": 85,
                     "completed": 100,
@@ -241,7 +244,7 @@ def monitor_run(run_id):
                     else:
                         st.info("No activity logs available yet.")
 
-                if state in TERMINAL_STATES:
+                if state in TERMINAL_STATES or state == "waiting_auth":
                     break
 
                 time.sleep(POLL_INTERVAL_SECONDS)
@@ -249,6 +252,20 @@ def monitor_run(run_id):
             except APIError as error:
                 status_area.error(str(error))
                 return
+
+    if state == "waiting_auth":
+        st.warning("Authentication needed. Complete login/signup in the open Playwright browser, then click Continue.")
+        if st.button("Continue after login", key=f"resume_auth_{run_id}", type="primary"):
+            try:
+                resume_auth(run_id)
+                st.session_state["active_monitor_run_id"] = str(run_id)
+                st.session_state["resume_auth_message"] = (
+                    f"Continue signal sent for Run {run_id}. Monitoring resumed execution."
+                )
+                st.rerun()
+            except APIError as error:
+                st.error(str(error))
+        return
 
     st.divider()
     st.subheader("Run Summary")
@@ -311,99 +328,83 @@ def monitor_run(run_id):
             st.write(result["report"])
 
     except APIError as error:
-        st.info(
-            "Detailed results are not available yet. "
-            "Check GET /api/runs/{id}/result."
-        )
+        st.info("Detailed results are not available yet.")
         st.caption(str(error))
+
+    try:
+        ai = get_ai_run_result(str(run_id))
+        if isinstance(ai, dict) and ai.get("ai_available"):
+            st.divider()
+            st.subheader("AI Reasoning & Completion Report")
+            if ai.get("final_status"):
+                st.write("AI result status:", ai["final_status"])
+            if ai.get("report_text"):
+                st.text_area("AI Operations Report", ai["report_text"], height=350)
+            with st.expander("AI reasoning and completion details"):
+                st.json({"reasoning": ai.get("reasoning"), "completion": ai.get("completion")})
+    except APIError as error:
+        st.caption(f"AI report unavailable: {error}")
 
 
 def render():
-
     st.title("Run Monitor & Results")
-
-    st.write(
-        "Monitor browser execution, inspect extracted data "
-        "and review detected changes."
-    )
-
+    st.write("Start an approved plan or inspect an existing run.")
     st.divider()
 
-    st.subheader("Approved Automation Plan")
-
-    plan_id = st.session_state.get("plan_id")
-    approved = (
-        st.session_state.get("plan_approved", False)
-        or bool(st.session_state.get("approved_plan"))
+    st.subheader("Monitor Existing Run")
+    existing_id = st.text_input(
+        "Existing Run ID",
+        value=str(st.session_state.get("last_run_id", "")),
+        placeholder="For example: 7 (Hotels) or 8 (Campaigns)",
     )
+    if st.button("Load Existing Run", use_container_width=True):
+        if existing_id.strip().isdigit():
+            st.session_state["last_run_id"] = existing_id.strip()
+            st.session_state["active_monitor_run_id"] = existing_id.strip()
+            st.rerun()
+        else:
+            st.warning("Enter a numeric Run ID.")
 
-    if plan_id:
-        st.write("*Plan ID:*", plan_id)
-    else:
-        st.warning("No Plan ID found. Create a task first.")
-        return
-
-    if not approved:
-        st.warning(
-            "Please review and approve the plan before starting execution."
-        )
-        return
-
-    st.success("Plan approval detected.")
-
-    if st.button(
-        "Start Approved Plan",
-        type="primary",
-        use_container_width=True,
-    ):
-
+    st.divider()
+    st.subheader("Start Approved Plan")
+    plan_input = st.text_input(
+        "Plan ID",
+        value=str(st.session_state.get("plan_id", "")),
+        placeholder="For example: 5 (Hotels) or 6 (Campaigns)",
+    )
+    if st.button("Start New Run", type="primary", use_container_width=True):
+        if not plan_input.strip().isdigit():
+            st.warning("Enter a numeric Plan ID.")
+            return
         try:
-            with st.spinner("Starting browser automation..."):
-
-                # Assumes POST /api/runs accepts {"plan_id": plan_id}.
-                response = start_run({
-                    "plan_id": plan_id
-                })
-
+            plan = get_plan(plan_input.strip())
+            if not plan.get("approved"):
+                st.error("This plan is not approved. Review it on the Plan Review page first.")
+                return
+            st.session_state["plan_id"] = plan_input.strip()
+            # POST /api/runs already schedules the background execution.
+            response = start_run({"plan_id": int(plan_input.strip())})
             run_id = get_id(response)
-
             if run_id is None:
                 st.error("Backend did not return a Run ID.")
                 st.json(response)
                 return
-
             st.session_state["last_run_id"] = str(run_id)
-
-            with st.spinner("Starting execution..."):
-                execute_run(str(run_id))
-
-            st.success(f"Automation started! Run ID: {run_id}")
-
-            monitor_run(str(run_id))
-
+            st.session_state["active_monitor_run_id"] = str(run_id)
+            st.rerun()
         except APIError as error:
-            st.error(f"Could not start automation: {error}")
+            st.error(f"Could not start run: {error}")
 
-    st.divider()
-    st.subheader("Monitor Existing Run")
+    # Render the selected run outside button handlers so Streamlit reruns
+    # (including Continue after login) do not discard the monitor.
+    active_run_id = st.session_state.get("active_monitor_run_id")
+    if active_run_id:
+        st.divider()
+        message = st.session_state.pop("resume_auth_message", None)
+        if message:
+            st.success(message)
+        monitor_run(active_run_id)
 
-    run_id = st.text_input(
-        "Automation Run ID",
-        value=st.session_state.get("last_run_id", ""),
-        placeholder="Enter Run ID",
-    )
-
-    if st.button(
-        "Monitor Run",
-        use_container_width=True,
-    ):
-
-        if not run_id.strip():
-            st.warning("Please enter a Run ID.")
-            return
-
-        st.session_state["last_run_id"] = run_id.strip()
-        monitor_run(run_id.strip())
 
 if __name__ == "__main__":
     render()

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def save_page(version, filename, title, cards):
     navigation = f"""
     <nav aria-label="Main navigation">
+        <a href="/{version}/index.html">Home</a>
         <a href="/{version}/offers.html">Offers</a>
         <a href="/{version}/hotels.html">Hotels</a>
         <a href="/{version}/campaigns.html">Campaigns</a>
@@ -23,6 +24,12 @@ def save_page(version, filename, title, cards):
     <meta charset="utf-8">
     <title>SkyNest Holidays - {escape(title)}</title>
 
+    <script>
+      // Mock-only client-side gate. Real sites must enforce access server-side.
+      if (localStorage.getItem('skynest_authenticated') !== 'true') {{
+        window.location.replace('/v1/signup.html');
+      }}
+    </script>
     <link rel="stylesheet" href="/static/cookie_consent.css">
 
     <style>
@@ -107,6 +114,15 @@ def save_page(version, filename, title, cards):
     print(f"Created mock_site/{version}/{filename}")
 
 
+def build_home(version):
+    cards = """<section class="access-panel">
+      <h2>Welcome to SkyNest Holidays</h2>
+      <p>Explore our travel offers, hotels, and campaigns using the navigation above.</p>
+      <p>Select a section to view current information.</p>
+    </section>"""
+    save_page(version, "index.html", "Home", cards)
+
+
 def build_offers(version):
     with open(
         ROOT / "data" / f"offers_{version}.json",
@@ -171,112 +187,9 @@ def build_campaigns(version):
     save_page(version, "campaigns.html", "Campaigns", cards)
 
 
-def build_login_page(version):
-    """Create a simulated authentication-required scenario."""
-
-    content = """
-    <section
-        class="access-panel"
-        id="login-required"
-        data-access-state="login_required"
-    >
-        <h2>Sign in required</h2>
-
-        <p>
-            You must sign in to access the protected
-            travel partner dashboard.
-        </p>
-
-        <p>
-            Authentication is required before continuing.
-            Automated agents must request human assistance.
-        </p>
-
-        <form id="demo-login-form">
-            <label for="demo-email">Email</label>
-            <input
-                id="demo-email"
-                type="email"
-                autocomplete="off"
-            >
-
-            <label for="demo-password">Password</label>
-            <input
-                id="demo-password"
-                type="password"
-                autocomplete="off"
-            >
-
-            <button type="button" disabled>
-                Sign in (demo only)
-            </button>
-        </form>
-
-        <p>This is a simulated login page. No credentials are collected.</p>
-    </section>
-    """
-
-    save_page(
-        version,
-        "login.html",
-        "Partner Login",
-        content,
-    )
-
-
-def build_captcha_page(version):
-    """Create a simulated CAPTCHA challenge scenario."""
-
-    content = """
-    <section
-        class="access-panel"
-        id="captcha-required"
-        data-access-state="captcha_required"
-    >
-        <h2>Security verification required</h2>
-
-        <p>
-            CAPTCHA verification is required to continue.
-        </p>
-
-        <p>
-            Automated access is paused.
-            A human must complete the security verification.
-        </p>
-
-        <div
-            id="demo-captcha"
-            role="group"
-            aria-label="Simulated CAPTCHA challenge"
-        >
-            <p>Simulated CAPTCHA challenge</p>
-
-            <label>
-                <input type="checkbox" disabled>
-                I'm not a robot
-            </label>
-        </div>
-
-        <p>
-            This is a demonstration only.
-            No CAPTCHA-solving or bypass mechanism is provided.
-        </p>
-    </section>
-    """
-
-    save_page(
-        version,
-        "captcha.html",
-        "Security Verification",
-        content,
-    )
-
-
 if __name__ == "__main__":
     for version in ["v1", "v2"]:
+        build_home(version)
         build_offers(version)
         build_hotels(version)
         build_campaigns(version)
-
-        build_login_page(version)
-        build_captcha_page(version)

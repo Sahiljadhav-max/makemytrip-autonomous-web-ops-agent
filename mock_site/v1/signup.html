@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkyNest - Signup</title></head>
+<body data-auth-page="signup">
+<h2>SkyNest Holidays — Create Account</h2>
+<form id="signup-form">
+<label>Email <input type="email" name="email" required autocomplete="username"></label><br>
+<label>Password <input type="password" name="password" required minlength="6" autocomplete="new-password"></label><br>
+<button type="submit">Sign up</button>
+</form>
+<p id="message" role="status"></p>
+<p>Already have an account? <a href="/v1/login.html">Log in</a></p>
+<script>
+document.getElementById('signup-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const email = form.elements.email.value.trim().toLowerCase();
+  const password = form.elements.password.value;
+  localStorage.setItem('skynest_demo_account', JSON.stringify({email, password}));
+  localStorage.setItem('skynest_authenticated', 'true');
+  document.body.dataset.authStatus = 'authenticated';
+  document.getElementById('message').textContent = 'Authentication successful. Return to the agent to continue.';
+});
+</script>
+</body></html>
