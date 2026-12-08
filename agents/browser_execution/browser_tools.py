@@ -25,7 +25,7 @@ class BrowserTools:
         self.playwright = sync_playwright().start()
 
         try:
-            self.browser = self.playwright.chromium.launch(headless=False)
+            self.browser = self.playwright.chromium.launch(headless=True)
             self.page = self.browser.new_page(
                 accept_downloads=False
             )
